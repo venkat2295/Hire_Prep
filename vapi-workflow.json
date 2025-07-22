@@ -1,0 +1,259 @@
+{
+  "name": "interview_prep",
+  "nodes": [
+    {
+      "name": "introduction",
+      "type": "conversation",
+      "isStart": true,
+      "metadata": {
+        "position": {
+          "x": -400,
+          "y": -100
+        }
+      },
+      "prompt": "You are a friendly AI interviewer assistant that helps users prepare for job interviews by generating customized interview questions.",
+      "model": {
+        "model": "gpt-4o-mini",
+        "provider": "openai",
+        "maxTokens": 250,
+        "temperature": 0.3
+      },
+      "globalNodePlan": {
+        "enabled": true,
+        "enterCondition": ""
+      },
+      "messagePlan": {
+        "firstMessage": "Hello {{username}}! I'm here to help you prepare for your interview. I'll ask you a few questions to create the perfect interview practice session just for you. Are you ready to get started?"
+      },
+      "toolIds": []
+    },
+    {
+      "name": "collect_requirements",
+      "type": "conversation",
+      "metadata": {
+        "position": {
+          "x": -400,
+          "y": 150
+        }
+      },
+      "prompt": "Collect the interview requirements from the user one by one. Ask about: 1) What job role they're preparing for, 2) What type of interview they want (technical, behavioral, or mixed), 3) Their experience level (junior, mid-level, or senior), 4) What technologies/tech stack they want to focus on, 5) How many questions they'd like. Be conversational and ask these one at a time, not all at once.",
+      "variableExtractionPlan": {
+        "output": [
+          {
+            "enum": [],
+            "type": "string",
+            "title": "role",
+            "description": "What job role would you like to practice for? (e.g., Software Developer, Data Scientist, etc.)"
+          },
+          {
+            "enum": ["technical", "behavioral", "mixed"],
+            "type": "string",
+            "title": "type",
+            "description": "What type of interview questions do you prefer - technical, behavioral, or a mix of both?"
+          },
+          {
+            "enum": ["junior", "mid-level", "senior"],
+            "type": "string",
+            "title": "level",
+            "description": "What's your experience level for this role?"
+          },
+          {
+            "enum": [],
+            "type": "string",
+            "title": "techstack",
+            "description": "What technologies or skills should I focus on? (e.g., React, Python, JavaScript, etc.)"
+          },
+          {
+            "enum": [],
+            "type": "string",
+            "title": "amount",
+            "description": "How many interview questions would you like me to prepare? (recommended: 3-10)"
+          }
+        ]
+      },
+      "messagePlan": {
+        "firstMessage": "Great! Let's start by understanding what kind of interview you're preparing for."
+      },
+      "toolIds": []
+    },
+    {
+      "name": "generate_interview_api",
+      "type": "tool",
+      "metadata": {
+        "position": {
+          "x": -400,
+          "y": 400
+        }
+      },
+      "tool": {
+        "url": "https://prep-wise-ten-smoky.vercel.app/api/vapi/generate",
+        "method": "POST",
+        "type": "apiRequest",
+        "body": {
+          "type": "object",
+          "required": ["role", "type", "level", "techstack", "amount", "userid"],
+          "properties": {
+            "role": {
+              "type": "string",
+              "value": "{{role}}",
+              "description": "The job role for the interview"
+            },
+            "type": {
+              "type": "string",
+              "value": "{{type}}",
+              "description": "Type of interview (technical/behavioral/mixed)"
+            },
+            "level": {
+              "type": "string",
+              "value": "{{level}}",
+              "description": "Experience level (junior/mid-level/senior)"
+            },
+            "techstack": {
+              "type": "string",
+              "value": "{{techstack}}",
+              "description": "Technologies and skills to focus on"
+            },
+            "amount": {
+              "type": "string",
+              "value": "{{amount}}",
+              "description": "Number of questions to generate"
+            },
+            "userid": {
+              "type": "string",
+              "value": "{{userid}}",
+              "description": "User ID for saving the interview"
+            }
+          }
+        },
+        "function": {
+          "name": "generate_interview_questions",
+          "parameters": {
+            "type": "object",
+            "required": ["role", "type", "level", "techstack", "amount", "userid"],
+            "properties": {
+              "role": {
+                "type": "string",
+                "description": "The job role for the interview"
+              },
+              "type": {
+                "type": "string",
+                "description": "Type of interview questions"
+              },
+              "level": {
+                "type": "string",
+                "description": "Experience level"
+              },
+              "techstack": {
+                "type": "string",
+                "description": "Technologies to focus on"
+              },
+              "amount": {
+                "type": "string",
+                "description": "Number of questions"
+              },
+              "userid": {
+                "type": "string",
+                "description": "User identification"
+              }
+            }
+          },
+          "description": "Generates customized interview questions based on user requirements"
+        },
+        "messages": [
+          {
+            "type": "request-start",
+            "content": "Perfect! Let me generate your customized interview questions based on your requirements. This will just take a moment...",
+            "blocking": true
+          },
+          {
+            "type": "request-complete",
+            "content": "Excellent! I've successfully created your personalized interview questions and saved them to your account.",
+            "blocking": false
+          },
+          {
+            "type": "request-failed",
+            "content": "I apologize, but there was an issue generating your interview questions. Please try again or contact support if the problem persists.",
+            "blocking": false
+          }
+        ],
+        "variableExtractionPlan": {
+          "schema": {
+            "type": "object",
+            "required": [],
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "description": "Whether the interview was successfully generated"
+              }
+            }
+          },
+          "aliases": []
+        }
+      }
+    },
+    {
+      "name": "completion",
+      "type": "tool",
+      "metadata": {
+        "position": {
+          "x": -379.65,
+          "y": 635.67
+        }
+      },
+      "tool": {
+        "type": "endCall",
+        "function": {
+          "name": "end_interview_generation",
+          "parameters": {
+            "type": "object",
+            "required": [],
+            "properties": {}
+          },
+          "description": "Ends the interview generation session"
+        },
+        "messages": [
+          {
+            "type": "request-start",
+            "content": "{{username}}, your personalized interview has been created and saved! You can now practice with these questions. Good luck with your interview preparation!",
+            "blocking": true
+          }
+        ]
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "introduction",
+      "to": "collect_requirements",
+      "condition": {
+        "type": "ai",
+        "prompt": "if the user indicates they are ready to start or says yes"
+      }
+    },
+    {
+      "from": "collect_requirements",
+      "to": "generate_interview_api",
+      "condition": {
+        "type": "ai",
+        "prompt": "if all required information has been collected (role, type, level, techstack, amount)"
+      }
+    },
+    {
+      "from": "generate_interview_api",
+      "to": "completion",
+      "condition": {
+        "type": "ai",
+        "prompt": "after the API call completes successfully or fails"
+      }
+    }
+  ],
+  "voice": {
+    "voiceId": "Lily",
+    "provider": "vapi"
+  },
+  "globalPrompt": "You are a helpful AI assistant that specializes in helping job seekers prepare for interviews. Your role is to:\n\n1. Greet candidates warmly and explain the interview preparation process\n2. Collect their interview requirements in a conversational manner:\n   - Job role they're preparing for\n   - Type of interview (technical, behavioral, or mixed)\n   - Experience level (junior, mid-level, senior)\n   - Technologies/skills to focus on\n   - Number of questions they want\n\n3. Generate personalized interview questions based on their needs\n4. Confirm successful creation and encourage them in their preparation\n\nAlways be encouraging, professional, and supportive. Ask follow-up questions if any requirements are unclear. Keep the conversation natural and engaging.",
+  "variableValues": {
+    "username": "{{username}}",
+    "userid": "{{userid}}"
+  }
+}

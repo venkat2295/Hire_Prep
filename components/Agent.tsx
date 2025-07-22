@@ -2,19 +2,8 @@
 
 import Image from 'next/image'
 import { useRouter } from 'next/navigation';
-import React, { useEffect, useState } from 'react'
-import { vapi, Message } from '@/lib/vapi.sdk';
-import { cn } from '@/lib/utils';
-enum CallStatus {
-  INACTIVE = 'INACTIVE',
-  CONNECTING = 'CONNECTING',
-  ACTIVE = 'ACTIVE',
-  FINISHED = 'FINISHED'
-}
-interface SavedMessage{
-  role: 'user' | 'system' | 'assistant';
-  content: string;
-}
+import { useEffect, useState } from 'react'
+import Vapi from '@vapi-ai/web'
 
 interface AgentProps {
   userName: string;
@@ -22,174 +11,192 @@ interface AgentProps {
   type: string;
 }
 
-interface VapiError {
-  context?: {
-    hasWorkflow?: boolean;
-    hasAssistant?: boolean;
-    hasSquad?: boolean;
-    isMobile?: boolean;
-  };
-  type?: string;
-  stage?: string;
-}
-
 const Agent = ({ userName, userId, type }: AgentProps) => {
   const router = useRouter();
   const [isSpeaking, setIsSpeaking] = useState(false);
-  const [callStatus, setCallStatus] = useState<CallStatus>(CallStatus.INACTIVE);
-  const [messages, setMessages] = useState<SavedMessage[]>([])
+  const [callStatus, setCallStatus] = useState<'INACTIVE' | 'CONNECTING' | 'ACTIVE' | 'FINISHED'>('INACTIVE');
+  const [messages, setMessages] = useState<{ role: 'user' | 'system' | 'assistant'; content: string; }[]>([])
 
   useEffect(() => {
-    // Handle interview-specific function calls
-    const handleInterviewFunction = async (functionCall: { name: string; parameters: Record<string, unknown> }) => {
-      console.log('Interview function called:', functionCall);
+    const vapi = new Vapi(process.env.NEXT_PUBLIC_VAPI_WEB_TOKEN!)
+    
+    // start event
+    vapi.on('call-start', () => {
+      setCallStatus('ACTIVE');
+      console.log('AI Interview call started');
+    });
+    
+    // handle transcripts & backchanneling if needed
+    vapi.on('message', msg => {
+      console.log('VAPI Message received:', msg); // Debug log
       
-      // Check if this is the interview generation function
-      if (functionCall.name === 'generate_interview' || functionCall.name === 'generateInterview') {
+      if (msg.type === 'transcript' && msg.transcriptType === 'final') {
+        const newMessage = { role: msg.role, content: msg.transcript }
+        setMessages(prev => [...prev, newMessage]);
+        console.log(`${msg.role}: ${msg.transcript}`);
+      } else if (msg.type === 'function-call') {
+        console.log('Function call detected:', msg.functionCall); // Debug log
+        handleInterviewFunction(msg.functionCall);
+      } else if (msg.type === 'workflow-step') {
+        console.log('Interview workflow step:', msg.step);
+      }
+    });
+    
+    // handle function calls
+    vapi.on('function-call', async ({ name, parameters }) => {
+      if (name === 'generate_interview_questions') {
         try {
-          console.log('Making API call to generate interview...');
-          
-          const response = await fetch('/api/vapi/generate', {
+          const res = await fetch('/api/vapi/generate', {
             method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              type: functionCall.parameters.type || type,
-              role: functionCall.parameters.role || 'Software Developer',
-              level: functionCall.parameters.level || 'Mid-level',
-              techstack: functionCall.parameters.techstack || 'React, Node.js, JavaScript',
-              amount: functionCall.parameters.amount || 5,
-              userid: userId
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ 
+              role: parameters.role, 
+              type: parameters.type, 
+              level: parameters.level, 
+              techstack: parameters.techstack, 
+              amount: parameters.amount, 
+              userid: userId 
             })
-          });
-          
-          const result = await response.json();
+          })
+          const result = await res.json()
           
           if (result.success) {
             console.log('Interview generated successfully!');
-            // Optionally show a success message to the user
+            // Return success to VAPI so the assistant knows it worked
+            return { success: true, message: 'Interview questions generated and saved successfully!' };
           } else {
             console.error('Failed to generate interview:', result.error);
+            return { success: false, message: 'Failed to generate interview questions. Please try again.' };
           }
           
         } catch (error) {
           console.error('Error calling interview generation API:', error);
+          return { success: false, message: 'An error occurred while generating your interview questions.' };
         }
       }
-      
-      // Add other function handling here as needed
-    };
+    })
+    
+    // end event
+    vapi.on('call-end', () => {
+      setCallStatus('FINISHED');
+      console.log('Interview call ended');
+      processInterviewOutcome();
+    });
+    
+    vapi.on('error', err => console.error('VAPI error', err))
 
-    // Process interview outcome after call ends
-    const processInterviewOutcome = async () => {
-      console.log('Processing interview outcome...');
-      
-      // Test API call to make sure it works
+    // start the assistant when component mounts
+    vapi.startAssistant(process.env.NEXT_PUBLIC_VAPI_ASSISTANT_ID!, {
+      variableValues: { username: userName, userid: userId }
+    })
+
+    return () => { vapi.stop() }
+  }, [router, type, userId]);
+
+  const handleInterviewFunction = async (functionCall: { name: string; parameters: Record<string, unknown> }) => {
+    console.log('Interview function called:', functionCall);
+    
+    // Check if this is the interview generation function
+    if (functionCall.name === 'generate_interview_questions') {
       try {
-        console.log('Testing API endpoint...');
-        const testResponse = await fetch('/api/vapi/generate', {
+        console.log('Making API call to generate interview...');
+        
+        const response = await fetch('/api/vapi/generate', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            type: 'technical',
-            role: 'Software Developer',
-            level: 'mid-level',
-            techstack: 'React, Node.js, JavaScript',
-            amount: 3,
-            userid: userId
+            type: functionCall.parameters.type || 'mixed',
+            role: functionCall.parameters.role || 'Software Developer',
+            level: functionCall.parameters.level || 'mid-level',
+            techstack: functionCall.parameters.techstack || 'React, Node.js, JavaScript',
+            amount: functionCall.parameters.amount || 5,
+            userid: functionCall.parameters.userid || userId
           })
         });
         
-        const testResult = await testResponse.json();
-        console.log('API test result:', testResult);
+        const result = await response.json();
+        
+        if (result.success) {
+          console.log('Interview generated successfully!');
+          // Return success to VAPI so the assistant knows it worked
+          return { success: true, message: 'Interview questions generated and saved successfully!' };
+        } else {
+          console.error('Failed to generate interview:', result.error);
+          return { success: false, message: 'Failed to generate interview questions. Please try again.' };
+        }
         
       } catch (error) {
-        console.error('API test failed:', error);
+        console.error('Error calling interview generation API:', error);
+        return { success: false, message: 'An error occurred while generating your interview questions.' };
       }
-      
-      // Add your post-interview logic here
-      // For example: save interview data, redirect to results, etc.
-      
-      // Optional: Add a small delay before redirecting
-      setTimeout(() => {
-        router.push('/');
-      }, 2000);
-    };
-
-    const onCallStart = () => {
-      setCallStatus(CallStatus.ACTIVE);
-      console.log('AI Interview call started');
-    };
-    
-    const onCallEnd = () => {
-      setCallStatus(CallStatus.FINISHED);
-      console.log('Interview call ended');
-      processInterviewOutcome();
-    };
-    
-    const onMessage = (message: Message) => {
-      console.log('VAPI Message received:', message); // Debug log
-      
-      if (message.type === 'transcript' && message.transcriptType === 'final') {
-        const newMessage: SavedMessage = { role: message.role, content: message.transcript }
-        setMessages(prev => [...prev, newMessage]);
-        console.log(`${message.role}: ${message.transcript}`);
-      } else if (message.type === 'function-call') {
-        console.log('Function call detected:', message.functionCall); // Debug log
-        handleInterviewFunction(message.functionCall);
-      } else if (message.type === 'workflow-step') {
-        console.log('Interview workflow step:', message.step);
-      }
-    };
-    
-    const onSpeechStart = () => setIsSpeaking(true);
-    const onSpeechEnd = () => setIsSpeaking(false);
-    const onError = (error: Error) => {
-      console.error('Interview workflow error:', error);
-    };
-
-    vapi.on('call-start', onCallStart);
-    vapi.on('call-end', onCallEnd);
-    vapi.on('message', onMessage);
-    vapi.on('speech-start', onSpeechStart);
-    vapi.on('speech-end', onSpeechEnd);
-    vapi.on('error', onError);
-
-    return () => {
-      vapi.off('call-start', onCallStart);
-      vapi.off('call-end', onCallEnd);
-      vapi.off('message', onMessage);
-      vapi.off('speech-start', onSpeechStart);
-      vapi.off('speech-end', onSpeechEnd);
-      vapi.off('error', onError);
     }
-  }, [router, type, userId]);
+    
+    // Handle other function calls if needed
+    return { success: false, message: 'Unknown function called.' };
+  };
+
+  // Process interview outcome after call ends
+  const processInterviewOutcome = async () => {
+    console.log('Processing interview outcome...');
+    
+    // Test API call to make sure it works
+    try {
+      console.log('Testing API endpoint...');
+      const testResponse = await fetch('/api/vapi/generate', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          type: 'technical',
+          role: 'Software Developer',
+          level: 'mid-level',
+          techstack: 'React, Node.js, JavaScript',
+          amount: 3,
+          userid: userId
+        })
+      });
+      
+      const testResult = await testResponse.json();
+      console.log('API test result:', testResult);
+      
+    } catch (error) {
+      console.error('API test failed:', error);
+    }
+    
+    // Add your post-interview logic here
+    // For example: save interview data, redirect to results, etc.
+    
+    // Optional: Add a small delay before redirecting
+    setTimeout(() => {
+      router.push('/');
+    }, 2000);
+  };
 
   const handleCall = async () => {
-     setCallStatus(CallStatus.CONNECTING);
+     setCallStatus('CONNECTING');
      
      // Validate required environment variables
-     const workflowId = process.env.NEXT_PUBLIC_VAPI_WORKFLOW_ID;
+     const assistantId = process.env.NEXT_PUBLIC_VAPI_ASSISTANT_ID;
      const webToken = process.env.NEXT_PUBLIC_VAPI_WEB_TOKEN;
      
      if (!webToken) {
        alert('VAPI Error: Web token not found. Please check your environment variables.');
-       setCallStatus(CallStatus.INACTIVE);
+       setCallStatus('INACTIVE');
        return;
      }
      
-     if (!workflowId) {
-       alert('VAPI Error: Workflow ID not found. Please check your environment variables.');
-       setCallStatus(CallStatus.INACTIVE);
+     if (!assistantId) {
+       alert('VAPI Error: Assistant ID not found. Please check your environment variables.');
+       setCallStatus('INACTIVE');
        return;
      }
      
      try {
        console.log('Starting VAPI call with:', {
-         workflowId,
+         assistantId,
          webToken: webToken ? 'Present' : 'Missing',
          variableValues: {
            username: userName,
@@ -198,18 +205,9 @@ const Agent = ({ userName, userId, type }: AgentProps) => {
          }
        });
        
-       console.log('Environment check:', {
-         'VAPI_WEB_TOKEN defined': !!process.env.NEXT_PUBLIC_VAPI_WEB_TOKEN,
-         'VAPI_WORKFLOW_ID defined': !!process.env.NEXT_PUBLIC_VAPI_WORKFLOW_ID,
-         'Workflow ID value': process.env.NEXT_PUBLIC_VAPI_WORKFLOW_ID
-       });
-       
-       // Use workflow only (which collects requirements and generates interview)
-       console.log('Using workflow configuration...');
-       console.log('Workflow ID being used:', workflowId);
-       
-       // According to VAPI docs, workflows should be called with the workflow ID as first parameter
-       await vapi.start(workflowId, {
+       // Use assistant (which will call functions to generate and save interviews)
+       console.log('Using assistant configuration...');
+       await vapi.start(assistantId, {
          variableValues: {
            username: userName,
            userid: userId,
@@ -219,7 +217,7 @@ const Agent = ({ userName, userId, type }: AgentProps) => {
        
      } catch (error: unknown) {
        console.error('VAPI start error details:', error);
-       setCallStatus(CallStatus.INACTIVE);
+       setCallStatus('INACTIVE');
        
        // Enhanced error logging
        if (error && typeof error === 'object') {
@@ -239,9 +237,9 @@ const Agent = ({ userName, userId, type }: AgentProps) => {
        if (error && typeof error === 'object' && 'context' in error) {
          const vapiError = error as VapiError;
          if (vapiError.context?.hasWorkflow === false) {
-           alert('VAPI Error: Workflow not found or not properly configured. Make sure your workflow is published and has an assistant linked to it.');
+           alert('VAPI Error: Assistant not found or not properly configured. Make sure your assistant exists and is active.');
          } else if (vapiError.context?.hasAssistant === false) {
-           alert('VAPI Error: Assistant not found in the workflow. Please link your assistant to the workflow in VAPI dashboard.');
+           alert('VAPI Error: Assistant not found. Please check your assistant ID in the environment variables.');
          } else {
            alert('VAPI Error: Failed to start call. Please check your VAPI configuration.');
          }
@@ -253,13 +251,13 @@ const Agent = ({ userName, userId, type }: AgentProps) => {
   };
 
   const handleDisconnect = async () => {
-    setCallStatus(CallStatus.FINISHED);
+    setCallStatus('FINISHED');
 
     vapi.stop();
   }
 
   const latestMessage = messages[messages.length - 1]?.content;
-  const isCallInactiveOrFinished = callStatus === CallStatus.INACTIVE || callStatus === CallStatus.FINISHED;
+  const isCallInactiveOrFinished = callStatus === 'INACTIVE' || callStatus === 'FINISHED';
 
   const isInterview = type === 'interview';
 
