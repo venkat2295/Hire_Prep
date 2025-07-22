@@ -18,15 +18,15 @@ const InterviewCard = ({interviewId,userId,role,type,techstack,createdAt}:Interv
                 <div className='absolute top-0 right-0 w-fit px-4 py-2 rounded-bl-lg bg-light-600'>
                     <p className='badge-text'>{normlizedType}</p>
                 </div>
-                <Image src={getRandomInterviewCover()} alt="cover image" width={90} height={90} className='rounded-full object-fit size-[90px]'/>
+                <Image src={getRandomInterviewCover()} alt="cover image" width={90} height={90} className='rounded-full object-fit size-[90px]' style={{ width: '90px', height: 'auto' }}/>
                 <h3 className='mt-5 capitalize'>{role} Interview</h3>
                 <div className='flex flex-row gap-5 mt-3'>
                   <div className='flex flex-row gap-2'>
-                    <Image src='/calendar.svg' width={22} height={22} alt='calendar icon'/>
+                    <Image src='/calendar.svg' width={22} height={22} alt='calendar icon' style={{ width: '22px', height: 'auto' }}/>
                     <p>{formattedDate}</p>
                   </div>
                   <div className='flex flex-row gap-2 items-center'>
-                   <Image src='/star.svg'alt="star" width={22} height={22}/>
+                   <Image src='/star.svg'alt="star" width={22} height={22} style={{ width: '22px', height: 'auto' }}/>
                    <p>{feedback?.totalScore||'---'}/100</p> 
                   </div>
                 </div>

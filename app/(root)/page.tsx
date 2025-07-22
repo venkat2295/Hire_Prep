@@ -15,7 +15,7 @@ const page = () => {
     </Button>
   </Link>
         </div>
-        <Image src="/robot.png" alt="Robot-dude" width={400} height={400} className="max-sm:hidden"></Image>
+        <Image src="/robot.png" alt="Robot-dude" width={400} height={400} className="max-sm:hidden" style={{ width: '400px', height: 'auto' }}></Image>
         </section>
         <section className='flex flex-col gap-6 mt-8'>
           <h2>Your Interviews</h2>
