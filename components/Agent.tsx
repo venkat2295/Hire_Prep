@@ -1,8 +1,9 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 'use client';
 
 import Image from 'next/image'
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef, useCallback } from 'react'
 import Vapi from '@vapi-ai/web'
 import { cn } from '@/lib/utils';
 
@@ -14,12 +15,13 @@ interface AgentProps {
 
 const Agent = ({ userName, userId, type }: AgentProps) => {
   const router = useRouter();
-  const [isSpeaking, setIsSpeaking] = useState(false);
   const [callStatus, setCallStatus] = useState<'INACTIVE' | 'CONNECTING' | 'ACTIVE' | 'FINISHED'>('INACTIVE');
   const [messages, setMessages] = useState<{ role: 'user' | 'system' | 'assistant'; content: string; }[]>([])
+  const vapiRef = useRef<Vapi | null>(null);
 
   useEffect(() => {
-    const vapi = new Vapi(process.env.NEXT_PUBLIC_VAPI_WEB_TOKEN!)
+    const vapi = new Vapi(process.env.NEXT_PUBLIC_VAPI_WEB_TOKEN!);
+    vapiRef.current = vapi;
     
     // start event
     vapi.on('call-start', () => {
@@ -43,39 +45,6 @@ const Agent = ({ userName, userId, type }: AgentProps) => {
       }
     });
     
-    // handle function calls
-    vapi.on('function-call', async ({ name, parameters }) => {
-      if (name === 'generate_interview_questions') {
-        try {
-          const res = await fetch('/api/vapi/generate', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ 
-              role: parameters.role, 
-              type: parameters.type, 
-              level: parameters.level, 
-              techstack: parameters.techstack, 
-              amount: parameters.amount, 
-              userid: userId 
-            })
-          })
-          const result = await res.json()
-          
-          if (result.success) {
-            console.log('Interview generated successfully!');
-            // Return success to VAPI so the assistant knows it worked
-            return { success: true, message: 'Interview questions generated and saved successfully!' };
-          } else {
-            console.error('Failed to generate interview:', result.error);
-            return { success: false, message: 'Failed to generate interview questions. Please try again.' };
-          }
-          
-        } catch (error) {
-          console.error('Error calling interview generation API:', error);
-          return { success: false, message: 'An error occurred while generating your interview questions.' };
-        }
-      }
-    })
     
     // end event
     vapi.on('call-end', () => {
@@ -87,14 +56,15 @@ const Agent = ({ userName, userId, type }: AgentProps) => {
     vapi.on('error', err => console.error('VAPI error', err))
 
     // start the assistant when component mounts
-    vapi.startAssistant(process.env.NEXT_PUBLIC_VAPI_ASSISTANT_ID!, {
+    const assistantId = process.env.NEXT_PUBLIC_VAPI_ASSISTANT_ID!;
+    vapi.start(assistantId, {
       variableValues: { username: userName, userid: userId }
-    })
+    });
 
-    return () => { vapi.stop() }
-  }, [router, type, userId]);
+    return () => { vapi.stop(); vapiRef.current = null; }
+  }, [userName, handleInterviewFunction, processInterviewOutcome]);
 
-  const handleInterviewFunction = async (functionCall: { name: string; parameters: Record<string, unknown> }) => {
+  const handleInterviewFunction = useCallback(async (functionCall: { name: string; parameters: Record<string, unknown> }) => {
     console.log('Interview function called:', functionCall);
     
     // Check if this is the interview generation function
@@ -136,10 +106,10 @@ const Agent = ({ userName, userId, type }: AgentProps) => {
     
     // Handle other function calls if needed
     return { success: false, message: 'Unknown function called.' };
-  };
+  }, [userId]);
 
   // Process interview outcome after call ends
-  const processInterviewOutcome = async () => {
+  const processInterviewOutcome = useCallback(async () => {
     console.log('Processing interview outcome...');
     
     // Test API call to make sure it works
@@ -174,7 +144,7 @@ const Agent = ({ userName, userId, type }: AgentProps) => {
     setTimeout(() => {
       router.push('/');
     }, 2000);
-  };
+  }, [userId, router]);
 
   const handleCall = async () => {
      setCallStatus('CONNECTING');
@@ -208,7 +178,7 @@ const Agent = ({ userName, userId, type }: AgentProps) => {
        
        // Use assistant (which will call functions to generate and save interviews)
        console.log('Using assistant configuration...');
-       await vapi.start(assistantId, {
+       await vapiRef.current!.start(assistantId, {
          variableValues: {
            username: userName,
            userid: userId,
@@ -235,26 +205,15 @@ const Agent = ({ userName, userId, type }: AgentProps) => {
        }
        
        // Parse VAPI-specific error messages
-       if (error && typeof error === 'object' && 'context' in error) {
-         const vapiError = error as VapiError;
-         if (vapiError.context?.hasWorkflow === false) {
-           alert('VAPI Error: Assistant not found or not properly configured. Make sure your assistant exists and is active.');
-         } else if (vapiError.context?.hasAssistant === false) {
-           alert('VAPI Error: Assistant not found. Please check your assistant ID in the environment variables.');
-         } else {
-           alert('VAPI Error: Failed to start call. Please check your VAPI configuration.');
-         }
-       } else {
-         const errorMessage = error instanceof Error ? error.message : 'Failed to start call';
-         alert(`VAPI Error: ${errorMessage}. Please check the browser console for more details.`);
-       }
+       const errorMessage = error instanceof Error ? error.message : 'Failed to start call';
+       alert(`VAPI Error: ${errorMessage}. Please check the browser console for more details.`);
      }
   };
 
   const handleDisconnect = async () => {
     setCallStatus('FINISHED');
 
-    vapi.stop();
+    vapiRef.current?.stop();
   }
 
   const latestMessage = messages[messages.length - 1]?.content;
@@ -275,7 +234,6 @@ const Agent = ({ userName, userId, type }: AgentProps) => {
               className='object-cover'
               style={{ width: '65px', height: 'auto' }}
             />
-            {isSpeaking && <span className='animate-speak' />}
           </div>
           <h3>{isInterview ? 'AI Interviewer' : 'AI Assistant'}</h3>
         </div>
