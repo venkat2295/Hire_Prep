@@ -173,7 +173,6 @@ const Agent = ({ userName, userId, type }: AgentProps) => {
      
      // Validate required environment variables
      const workflowId = process.env.NEXT_PUBLIC_VAPI_WORKFLOW_ID;
-     const assistantId = process.env.NEXT_PUBLIC_VAPI_ASSISTANT_ID;
      const webToken = process.env.NEXT_PUBLIC_VAPI_WEB_TOKEN;
      
      if (!webToken) {
@@ -182,57 +181,33 @@ const Agent = ({ userName, userId, type }: AgentProps) => {
        return;
      }
      
+     if (!workflowId) {
+       alert('VAPI Error: Workflow ID not found. Please check your environment variables.');
+       setCallStatus(CallStatus.INACTIVE);
+       return;
+     }
+     
      try {
        console.log('Starting VAPI call with:', {
          workflowId,
-         assistantId,
          webToken: webToken ? 'Present' : 'Missing',
          variableValues: {
            username: userName,
            userid: userId,
+           userType: type,
          }
        });
        
-       // Primary: Use workflow (which should have the assistant integrated)
-       if (workflowId) {
-         console.log('Using workflow configuration...');
-         await vapi.start(workflowId, {
-           variableValues: {
-             username: userName,
-             userid: userId, // Changed from userId to userid to match workflow
-             userType: type,
-           }
-         });
-       }
-       // Fallback: Try assistant first to isolate the issue
-       else if (assistantId) {
-         console.log('TESTING: Using assistant configuration first...');
-         await vapi.start(assistantId, {
-           variableValues: {
-             username: userName,
-             userid: userId, // Changed from userId to userid to match workflow
-             userType: type,
-           }
-         });
-       }
-       // Last resort: Inline configuration
-       else {
-         console.log('Using inline configuration...');
-         await vapi.start({
-           model: {
-             provider: "openai",
-             model: "gpt-3.5-turbo",
-             messages: [{
-               role: "system",
-               content: `You are an AI interviewer. The candidate's name is ${userName}. Conduct a professional job interview.`
-             }]
-           },
-           voice: {
-             provider: "11labs",
-             voiceId: "21m00Tcm4TlvDq8ikWAM"
-           }
-         });
-       }
+       // Use workflow only (which collects requirements and generates interview)
+       console.log('Using workflow configuration...');
+       await vapi.start(workflowId, {
+         variableValues: {
+           username: userName,
+           userid: userId,
+           userType: type,
+         }
+       });
+       
      } catch (error: unknown) {
        console.error('VAPI start error details:', error);
        setCallStatus(CallStatus.INACTIVE);
