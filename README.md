@@ -1,36 +1,136 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Prep Wise 🚀
 
-## Getting Started
+**Prep Wise** is a modern web application built with Next.js and TypeScript. It streamlines preparation workflows with intuitive UI components, a Firebase backend, and robust type safety.
 
-First, run the development server:
+---
 
-```bash
+## 💡 Features
+
+- **Next.js + TypeScript**: performance-driven and strongly typed  
+- **Reusable component library**: scalable and consistent UI  
+- **Firebase integration**: user auth, Firestore, real-time updates  
+- **Tailwind CSS + PostCSS**: clean and responsive styling  
+- **Modular architecture**: organized utilities, constants, and types  
+
+---
+
+## 🗂️ Project Structure
+
+prep_wise/
+├── app/ # Next.js routes and pages
+├── components/ # Reusable React UI components
+├── constants/ # Shared constants (e.g. theme colors)
+├── firebase/ # Configs for auth and Firestore
+├── lib/ # Utility/helper functions
+├── public/ # Static assets (images, icons, favicon)
+├── types/ # TypeScript interfaces/models
+├── .gitignore
+├── next.config.ts
+├── package.json
+├── postcss.config.mjs
+├── tsconfig.json
+└── eslint.config.mjs
+
+yaml
+Copy
+Edit
+
+---
+
+## 🛠️ Getting Started
+
+1. **Clone this repo**  
+   ```bash
+   git clone https://github.com/venkat2295/prep_wise.git
+   cd prep_wise
+Install dependencies
+
+bash
+Copy
+Edit
+npm install
+# or yarn / pnpm
+Setup Firebase config
+
+Rename .env.local.example to .env.local
+
+Add your Firebase credentials:
+
+env
+Copy
+Edit
+NEXT_PUBLIC_FIREBASE_API_KEY=…
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=…
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=…
+Run the development server
+
+bash
+Copy
+Edit
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Open http://localhost:3000
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+📦 Build & Deploy
+Build for production:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+bash
+Copy
+Edit
+npm run build
+Start production server:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+bash
+Copy
+Edit
+npm start
+Deploy to Vercel:
+Just connect the GitHub repo to Vercel; auto-detects the Next.js project.
 
-## Learn More
+🧩 Key Modules
+components/ – UI building blocks (cards, forms, buttons)
 
-To learn more about Next.js, take a look at the following resources:
+firebase/ – Authentication and Firestore utilities
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+lib/ – Helpers (data fetchers, date formatting, etc.)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+constants/ – Shared constants (e.g. routes, theme colors)
 
-## Deploy on Vercel
+types/ – Application-wide TypeScript definitions
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+🤝 Contributing
+Fork the repository
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Create a branch (git checkout -b feature/my-feature)
+
+Commit your changes (git commit -m "Add amazing feature")
+
+Push to your branch (git push origin feature/my-feature)
+
+Open a Pull Request — feedback is welcome!
+
+⚖️ License
+This project is open-source under the MIT License (if included).
+
+💌 Contact
+Created by Venkat.
+Feel free to reach out for questions or collaboration!
+
+📌 Next Steps & Suggestions
+Add badges: CI/CD status, coverage, npm version
+
+Write a CONTRIBUTING.md for contribution guidelines
+
+Document core components, props, and usage examples
+
+Add unit/integration tests (e.g., Jest + React Testing Library)
+
+Expand Firebase with roles, offline persistence, etc.
+
+Improve styling: responsive/mobile-first, dark mode, gap docs
+
+Enjoy building with Prep Wise! 🚀 If you want help setting up CI, tests, or deployment, just ask. 😊
+
+makefile
+Copy
+Edit
+::contentReference[oaicite:0]{index=0}
