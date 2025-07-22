@@ -4,6 +4,7 @@ import Image from 'next/image'
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react'
 import Vapi from '@vapi-ai/web'
+import { cn } from '@/lib/utils';
 
 interface AgentProps {
   userName: string;
