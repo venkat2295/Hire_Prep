@@ -20,25 +20,45 @@ const Agent = ({ userName, userId, type }: AgentProps) => {
 
   const handleInterviewFunction = useCallback(async (functionCall: { name: string; parameters: Record<string, unknown> }) => {
     console.log('Interview function called:', functionCall);
+    console.log('Function parameters received:', functionCall.parameters);
     
     // Check if this is the interview generation function
     if (functionCall.name === 'generate_interview_questions') {
       try {
         console.log('Making API call to generate interview...');
         
+        // Extract parameters from the function call with validation
+        const params = functionCall.parameters;
+        
+        // Validate required parameters
+        if (!params.role || !params.type || !params.level || !params.techstack || !params.amount) {
+          console.warn('Missing required parameters, using fallback values');
+          console.warn('Missing params:', {
+            role: !params.role,
+            type: !params.type, 
+            level: !params.level,
+            techstack: !params.techstack,
+            amount: !params.amount
+          });
+        }
+        
+        const requestData = {
+          type: (params.type as string) || 'mixed',
+          role: (params.role as string) || 'Software Developer', 
+          level: (params.level as string) || 'mid-level',
+          techstack: (params.techstack as string) || 'React, Node.js, JavaScript',
+          amount: (params.amount as number) || 5,
+          userid: (params.userid as string) || userId
+        };
+        
+        console.log('Sending request data:', requestData);
+        
         const response = await fetch('/api/vapi/generate', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({
-            type: functionCall.parameters.type || 'mixed',
-            role: functionCall.parameters.role || 'Software Developer',
-            level: functionCall.parameters.level || 'mid-level',
-            techstack: functionCall.parameters.techstack || 'React, Node.js, JavaScript',
-            amount: functionCall.parameters.amount || 5,
-            userid: functionCall.parameters.userid || userId
-          })
+          body: JSON.stringify(requestData)
         });
         
         const result = await response.json();
@@ -119,7 +139,7 @@ const Agent = ({ userName, userId, type }: AgentProps) => {
         setMessages(prev => [...prev, newMessage]);
         console.log(`${msg.role}: ${msg.transcript}`);
       } else if (msg.type === 'function-call') {
-        console.log('Function call detected:', msg.functionCall); // Debug log
+        console.log('Function call detected in message:', msg.functionCall); // Debug log
         handleInterviewFunction(msg.functionCall);
       } else if (msg.type === 'workflow-step') {
         console.log('Interview workflow step:', msg.step);

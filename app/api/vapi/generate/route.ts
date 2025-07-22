@@ -9,7 +9,14 @@ export async function GET(){
 }
 
 export async function POST(request: Request){
-    const {type, role, level, techstack, amount, userid } = await request.json();
+    const body = await request.json();
+    console.log('API received request body:', body);
+    
+    const {type, role, level, techstack, amount, userid } = body;
+    
+    console.log('Extracted parameters:', {
+        type, role, level, techstack, amount, userid
+    });
 
     try {
         const { text: questions } = await generateText({
@@ -30,10 +37,10 @@ export async function POST(request: Request){
         });
 
         const interview = {
-            role: role,
-            type: type,
-            level: level,
-            techstack: techstack.split(","),
+            role: role || 'Software Developer',
+            type: type || 'mixed', 
+            level: level || 'mid-level',
+            techstack: techstack ? techstack.split(",").map((t: string) => t.trim()) : ['JavaScript', 'React'],
             questions: JSON.parse(questions),
             userId: userid,
             finalized: true,
@@ -41,7 +48,11 @@ export async function POST(request: Request){
             createdAt: new Date().toISOString(),
         };
 
+        console.log('Creating interview object:', interview);
+
         await db.collection("interviews").add(interview);
+        
+        console.log('Interview saved successfully to Firebase');
 
         return Response.json({ success: true }, { status: 200 });
     } catch (error) {
