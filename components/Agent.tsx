@@ -198,8 +198,17 @@ const Agent = ({ userName, userId, type }: AgentProps) => {
          }
        });
        
+       console.log('Environment check:', {
+         'VAPI_WEB_TOKEN defined': !!process.env.NEXT_PUBLIC_VAPI_WEB_TOKEN,
+         'VAPI_WORKFLOW_ID defined': !!process.env.NEXT_PUBLIC_VAPI_WORKFLOW_ID,
+         'Workflow ID value': process.env.NEXT_PUBLIC_VAPI_WORKFLOW_ID
+       });
+       
        // Use workflow only (which collects requirements and generates interview)
        console.log('Using workflow configuration...');
+       console.log('Workflow ID being used:', workflowId);
+       
+       // According to VAPI docs, workflows should be called with the workflow ID as first parameter
        await vapi.start(workflowId, {
          variableValues: {
            username: userName,
