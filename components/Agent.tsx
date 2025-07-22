@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 'use client';
 
 import Image from 'next/image'
@@ -18,51 +17,6 @@ const Agent = ({ userName, userId, type }: AgentProps) => {
   const [callStatus, setCallStatus] = useState<'INACTIVE' | 'CONNECTING' | 'ACTIVE' | 'FINISHED'>('INACTIVE');
   const [messages, setMessages] = useState<{ role: 'user' | 'system' | 'assistant'; content: string; }[]>([])
   const vapiRef = useRef<Vapi | null>(null);
-
-  useEffect(() => {
-    const vapi = new Vapi(process.env.NEXT_PUBLIC_VAPI_WEB_TOKEN!);
-    vapiRef.current = vapi;
-    
-    // start event
-    vapi.on('call-start', () => {
-      setCallStatus('ACTIVE');
-      console.log('AI Interview call started');
-    });
-    
-    // handle transcripts & backchanneling if needed
-    vapi.on('message', msg => {
-      console.log('VAPI Message received:', msg); // Debug log
-      
-      if (msg.type === 'transcript' && msg.transcriptType === 'final') {
-        const newMessage = { role: msg.role, content: msg.transcript }
-        setMessages(prev => [...prev, newMessage]);
-        console.log(`${msg.role}: ${msg.transcript}`);
-      } else if (msg.type === 'function-call') {
-        console.log('Function call detected:', msg.functionCall); // Debug log
-        handleInterviewFunction(msg.functionCall);
-      } else if (msg.type === 'workflow-step') {
-        console.log('Interview workflow step:', msg.step);
-      }
-    });
-    
-    
-    // end event
-    vapi.on('call-end', () => {
-      setCallStatus('FINISHED');
-      console.log('Interview call ended');
-      processInterviewOutcome();
-    });
-    
-    vapi.on('error', err => console.error('VAPI error', err))
-
-    // start the assistant when component mounts
-    const assistantId = process.env.NEXT_PUBLIC_VAPI_ASSISTANT_ID!;
-    vapi.start(assistantId, {
-      variableValues: { username: userName, userid: userId }
-    });
-
-    return () => { vapi.stop(); vapiRef.current = null; }
-  }, [userName, handleInterviewFunction, processInterviewOutcome]);
 
   const handleInterviewFunction = useCallback(async (functionCall: { name: string; parameters: Record<string, unknown> }) => {
     console.log('Interview function called:', functionCall);
@@ -145,6 +99,50 @@ const Agent = ({ userName, userId, type }: AgentProps) => {
       router.push('/');
     }, 2000);
   }, [userId, router]);
+
+  useEffect(() => {
+    const vapi = new Vapi(process.env.NEXT_PUBLIC_VAPI_WEB_TOKEN!);
+    vapiRef.current = vapi;
+    
+    // start event
+    vapi.on('call-start', () => {
+      setCallStatus('ACTIVE');
+      console.log('AI Interview call started');
+    });
+    
+    // handle transcripts & backchanneling if needed
+    vapi.on('message', msg => {
+      console.log('VAPI Message received:', msg); // Debug log
+      
+      if (msg.type === 'transcript' && msg.transcriptType === 'final') {
+        const newMessage = { role: msg.role, content: msg.transcript }
+        setMessages(prev => [...prev, newMessage]);
+        console.log(`${msg.role}: ${msg.transcript}`);
+      } else if (msg.type === 'function-call') {
+        console.log('Function call detected:', msg.functionCall); // Debug log
+        handleInterviewFunction(msg.functionCall);
+      } else if (msg.type === 'workflow-step') {
+        console.log('Interview workflow step:', msg.step);
+      }
+    });
+    
+    // end event
+    vapi.on('call-end', () => {
+      setCallStatus('FINISHED');
+      console.log('Interview call ended');
+      processInterviewOutcome();
+    });
+    
+    vapi.on('error', err => console.error('VAPI error', err))
+
+    // start the assistant when component mounts
+    const assistantId = process.env.NEXT_PUBLIC_VAPI_ASSISTANT_ID!;
+    vapi.start(assistantId, {
+      variableValues: { username: userName, userid: userId }
+    });
+
+    return () => { vapi.stop(); vapiRef.current = null; }
+  }, [userName, userId, handleInterviewFunction, processInterviewOutcome]);
 
   const handleCall = async () => {
      setCallStatus('CONNECTING');
