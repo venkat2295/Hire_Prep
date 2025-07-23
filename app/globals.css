@@ -1,4 +1,6 @@
- @import "tailwindcss";
+@import "tailwindcss";
+
+@plugin "tailwindcss-animate";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -300,7 +302,7 @@
   @apply bg-gradient-to-b from-[#4B4D4F] to-[#4B4D4F33];
 }
 
-@utility bg-pattern {
+@utility pattern {
   @apply bg-[url('/pattern.png')] bg-top bg-no-repeat;
 }
 
