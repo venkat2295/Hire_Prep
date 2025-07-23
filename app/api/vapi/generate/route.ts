@@ -17,6 +17,15 @@ export async function POST(request: Request){
         console.log('Extracted parameters:', {
             type, role, level, techstack, amount, userid
         });
+        
+        // Validate userid - reject if it's a default/invalid value
+        if (!userid || userid === 'user' || userid.trim() === '') {
+            console.error('Invalid or missing userid:', userid);
+            return Response.json({ 
+                success: false, 
+                error: 'Invalid user ID. Please ensure you are properly logged in.'
+            }, { status: 400 });
+        }
 
         // Check if required environment variables are present
         if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
@@ -66,11 +75,14 @@ export async function POST(request: Request){
 
         console.log('Creating interview object:', interview);
 
-        await db.collection("interviews").add(interview);
+        const docRef = await db.collection("interviews").add(interview);
         
-        console.log('Interview saved successfully to Firebase');
+        console.log('Interview saved successfully to Firebase with ID:', docRef.id);
 
-        return Response.json({ success: true }, { status: 200 });
+        return Response.json({ 
+            success: true, 
+            interviewId: docRef.id 
+        }, { status: 200 });
     } catch (error) {
         console.error("Error generating interview:", error);
         return Response.json({ 
