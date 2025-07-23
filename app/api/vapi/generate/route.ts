@@ -19,11 +19,24 @@ export async function POST(request: Request){
         });
         
         // Validate userid - reject if it's a default/invalid value
-        if (!userid || userid === 'user' || userid.trim() === '') {
-            console.error('Invalid or missing userid:', userid);
+        if (!userid || userid === 'user' || userid.trim() === '' || userid.length < 20) {
+            console.error('CRITICAL: Invalid or missing userid received:', {
+                userid,
+                length: userid?.length,
+                type: typeof userid
+            });
             return Response.json({ 
                 success: false, 
-                error: 'Invalid user ID. Please ensure you are properly logged in.'
+                error: `Invalid user ID: "${userid}". Please ensure you are properly logged in with a valid Firebase account.`
+            }, { status: 400 });
+        }
+        
+        // Additional Firebase UID format validation
+        if (!/^[a-zA-Z0-9]+$/.test(userid)) {
+            console.error('CRITICAL: User ID has invalid format:', userid);
+            return Response.json({ 
+                success: false, 
+                error: 'Invalid user ID format. Please log out and log back in.'
             }, { status: 400 });
         }
 

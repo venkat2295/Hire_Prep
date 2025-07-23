@@ -58,7 +58,18 @@ const Agent = ({ userName, userId, type }: AgentProps) => {
         }
         
         // Force use component userId if VAPI doesn't provide userid or provides "user"
-        const finalUserId = (params.userid && params.userid !== 'user') ? params.userid as string : userId;
+        const finalUserId = (params.userid && params.userid !== 'user' && typeof params.userid === 'string' && params.userid.length > 10) 
+          ? params.userid as string 
+          : userId;
+        
+        // Additional validation - reject if we still don't have a valid user ID
+        if (!finalUserId || finalUserId === 'user' || !isValidFirebaseUID(finalUserId)) {
+          console.error('CRITICAL: Invalid final user ID:', finalUserId);
+          return { 
+            success: false, 
+            message: 'Authentication error. Please refresh the page and try again.' 
+          };
+        }
         
         const requestData = {
           type: (params.type as string) || 'mixed',
@@ -66,7 +77,7 @@ const Agent = ({ userName, userId, type }: AgentProps) => {
           level: (params.level as string) || 'mid-level',
           techstack: (params.techstack as string) || 'React, Node.js, JavaScript',
           amount: (params.amount as number) || 5,
-          userid: finalUserId
+          userid: finalUserId  // This should now always be a valid Firebase UID
         };
         
         console.log('=== USERID DEBUG ===');
@@ -195,12 +206,19 @@ const Agent = ({ userName, userId, type }: AgentProps) => {
          }
        });
        
+       console.log('=== CRITICAL DEBUG ===');
+       console.log('About to pass userid to VAPI:', userId);
+       console.log('UserID type:', typeof userId);
+       console.log('UserID length:', userId?.length);
+       console.log('Is valid UID check:', isValidFirebaseUID(userId));
+       console.log('======================');
+       
        // Use assistant (which will call functions to generate and save interviews)
        console.log('Using assistant configuration...');
        await vapiRef.current!.start(assistantId, {
          variableValues: {
-           username: userName,
-           userid: userId,
+           username: userName || 'User',
+           userid: userId, // Make sure this is the actual Firebase UID
            userType: type,
          }
        });
