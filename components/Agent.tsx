@@ -16,6 +16,19 @@ const Agent = ({ userName, userId, type }: AgentProps) => {
   const [messages, setMessages] = useState<{ role: 'user' | 'system' | 'assistant'; content: string; }[]>([])
   const vapiRef = useRef<Vapi | null>(null);
 
+  // Validate Firebase UID format (should be 28 characters long)
+  const isValidFirebaseUID = (uid: string | undefined): boolean => {
+    if (!uid) return false;
+    // Firebase UIDs are typically 28 characters long and alphanumeric
+    return uid.length >= 20 && /^[a-zA-Z0-9]+$/.test(uid);
+  };
+
+  console.log('=== AGENT COMPONENT DEBUG ===');
+  console.log('Received userId:', userId);
+  console.log('Received userName:', userName);
+  console.log('Is valid Firebase UID:', isValidFirebaseUID(userId));
+  console.log('================================');
+
   const handleInterviewFunction = useCallback(async (functionCall: { name: string; parameters: Record<string, unknown> }) => {
     console.log('=== FUNCTION CALL DEBUG ===');
     console.log('Interview function called:', functionCall);
@@ -226,6 +239,18 @@ const Agent = ({ userName, userId, type }: AgentProps) => {
   const isCallInactiveOrFinished = callStatus === 'INACTIVE' || callStatus === 'FINISHED';
 
   const isInterview = type === 'interview';
+
+  // Check for valid Firebase UID before rendering
+  if (!isValidFirebaseUID(userId)) {
+    return (
+      <div className="p-4 bg-red-100 border border-red-400 rounded">
+        <h4 className="text-red-800 font-semibold">Authentication Error</h4>
+        <p className="text-red-700">
+          Invalid user ID: &quot;{userId}&quot;. Please log out and log back in.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className='flex flex-col items-center gap-6'>
