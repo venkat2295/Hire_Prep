@@ -124,6 +124,11 @@ const Agent = ({ userName, userId, type }: AgentProps) => {
       } else if (msg.type === 'workflow-step') {
         console.log('Interview workflow step:', msg.step);
       }
+      
+      // Log all message types for debugging
+      if (msg.type !== 'transcript') {
+        console.log('Non-transcript message type:', msg.type, msg);
+      }
     });
     
     // end event

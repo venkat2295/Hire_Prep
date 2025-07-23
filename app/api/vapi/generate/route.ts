@@ -8,16 +8,33 @@ export async function GET(){
 }
 
 export async function POST(request: Request){
-    const body = await request.json();
-    console.log('API received request body:', body);
-    
-    const {type, role, level, techstack, amount, userid } = body;
-    
-    console.log('Extracted parameters:', {
-        type, role, level, techstack, amount, userid
-    });
-
     try {
+        const body = await request.json();
+        console.log('API received request body:', body);
+        
+        const {type, role, level, techstack, amount, userid } = body;
+        
+        console.log('Extracted parameters:', {
+            type, role, level, techstack, amount, userid
+        });
+
+        // Check if required environment variables are present
+        if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
+            console.error('GOOGLE_GENERATIVE_AI_API_KEY not found');
+            return Response.json({ 
+                success: false, 
+                error: 'Google AI API key not configured'
+            }, { status: 500 });
+        }
+
+        if (!process.env.FIREBASE_PROJECT_ID || !process.env.FIREBASE_CLIENT_EMAIL || !process.env.FIREBASE_PRIVATE_KEY) {
+            console.error('Firebase environment variables not found');
+            return Response.json({ 
+                success: false, 
+                error: 'Firebase not configured properly'
+            }, { status: 500 });
+        }
+
         const { text: questions } = await generateText({
             model: google("gemini-2.0-flash-exp"),
             prompt: `Prepare questions for a job interview.
