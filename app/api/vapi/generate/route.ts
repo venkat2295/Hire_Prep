@@ -1,4 +1,3 @@
-import { _success } from "zod/v4/core";
 import { google } from "@ai-sdk/google";
 import { generateText } from "ai"; // Add this import
 import { getRandomInterviewCover } from "@/lib/utils";
