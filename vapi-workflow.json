@@ -1,5 +1,5 @@
 {
-  "name": "interview_prep",
+  "name": "hireprep_workflow",
   "nodes": [
     {
       "name": "introduction",
@@ -86,7 +86,7 @@
         }
       },
       "tool": {
-        "url": "https://prep-wise-ten-smoky.vercel.app/api/vapi/generate",
+        "url": "https://hireprep-ten-smoky.vercel.app/api/vapi/generate",
         "method": "POST",
         "type": "apiRequest",
         "body": {
