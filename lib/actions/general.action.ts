@@ -95,18 +95,29 @@ export async function getLatestInterviews(
 ): Promise<Interview[] | null> {
   const { userId, limit = 20 } = params;
 
+  // Simplified query to avoid complex indexing requirements
   const interviews = await db
     .collection("interviews")
-    .orderBy("createdAt", "desc")
     .where("finalized", "==", true)
-    .where("userId", "!=", userId)
-    .limit(limit)
+    .limit(limit * 2) // Get more docs to filter out current user's interviews
     .get();
 
-  return interviews.docs.map((doc) => ({
+  // Filter and sort in JavaScript to avoid index requirements
+  const allInterviews = interviews.docs.map((doc) => ({
     id: doc.id,
     ...doc.data(),
   })) as Interview[];
+
+  const filteredInterviews = allInterviews
+    .filter((interview: Interview) => interview.userId !== userId) // Filter out current user's interviews
+    .sort((a: Interview, b: Interview) => {
+      const dateA = new Date(a.createdAt);
+      const dateB = new Date(b.createdAt);
+      return dateB.getTime() - dateA.getTime(); // Sort by newest first
+    })
+    .slice(0, limit); // Limit to requested number
+
+  return filteredInterviews;
 }
 
 export async function getInterviewsByUserId(
@@ -115,11 +126,19 @@ export async function getInterviewsByUserId(
   const interviews = await db
     .collection("interviews")
     .where("userId", "==", userId)
-    .orderBy("createdAt", "desc")
     .get();
 
-  return interviews.docs.map((doc) => ({
-    id: doc.id,
-    ...doc.data(),
-  })) as Interview[];
+  // Sort in JavaScript instead of Firestore to avoid index requirement
+  const sortedInterviews = interviews.docs
+    .map((doc) => ({
+      id: doc.id,
+      ...doc.data(),
+    })) as Interview[];
+
+  // Sort by createdAt in descending order (newest first)
+  return sortedInterviews.sort((a, b) => {
+    const dateA = new Date(a.createdAt);
+    const dateB = new Date(b.createdAt);
+    return dateB.getTime() - dateA.getTime();
+  });
 }

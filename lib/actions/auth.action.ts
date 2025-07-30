@@ -159,8 +159,15 @@ export async function getCurrentUser(): Promise<User | null> {
         name: decodedClaims.name || 'User',
       } as User;
     }
-  } catch (error) {
+  } catch (error: unknown) {
     console.log("Session verification error:", error);
+
+    // Check if it's an audience mismatch error (old project cookies)
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    if (errorMessage.includes("incorrect \"aud\" (audience) claim") || 
+        errorMessage.includes("prepwise-ec3a1")) {
+      console.log("Detected old project session cookie, clearing...");
+    }
 
     // Invalid or expired session - clear it
     const cookieStore = await cookies();

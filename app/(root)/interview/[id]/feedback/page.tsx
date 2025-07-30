@@ -1,18 +1,7 @@
 import dayjs from "dayjs";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { motion } from "framer-motion";
-import { 
-  Calendar, 
-  Trophy, 
-  TrendingUp, 
-  CheckCircle2, 
-  Home,
-  RotateCcw,
-  Award,
-  Lightbulb,
-  BarChart3
-} from "lucide-react";
+import { Calendar, Trophy, Home, RotateCcw } from "lucide-react";
 
 import {
   getFeedbackByInterviewId,
@@ -55,16 +44,11 @@ const Feedback = async ({ params }: RouteParams) => {
       {/* Content */}
       <div className="relative z-10 container mx-auto px-4 py-8 max-w-4xl">
         {/* Header */}
-        <motion.div 
-          className="text-center mb-12"
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
+        <div 
+          className="text-center mb-12 animate-in fade-in-0 slide-in-from-top-5 duration-600"
         >
-          <motion.div 
-            className="inline-flex items-center gap-3 mb-6"
-            whileHover={{ scale: 1.05 }}
-            transition={{ duration: 0.2 }}
+          <div 
+            className="inline-flex items-center gap-3 mb-6 hover:scale-105 transition-transform duration-200"
           >
             <div className="relative">
               <div className={`w-16 h-16 bg-gradient-to-br ${getScoreGradient(feedback.totalScore || 0)} rounded-2xl flex items-center justify-center shadow-lg`}>
@@ -72,28 +56,18 @@ const Feedback = async ({ params }: RouteParams) => {
               </div>
               <div className={`absolute -inset-1 bg-gradient-to-r ${getScoreGradient(feedback.totalScore || 0)} rounded-2xl blur opacity-30 animate-pulse`} />
             </div>
-          </motion.div>
+          </div>
 
-          <motion.h1 
-            className="text-3xl md:text-4xl font-bold mb-4"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.6 }}
-          >
+          <h1 className="text-3xl md:text-4xl font-bold mb-4 animate-in fade-in-0 slide-in-from-bottom-5 duration-600 delay-200">
             <span className="bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
               Interview Feedback
             </span>
-          </motion.h1>
+          </h1>
 
-          <motion.p 
-            className="text-gray-300 text-lg capitalize"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3, duration: 0.6 }}
-          >
+          <p className="text-gray-300 text-lg capitalize animate-in fade-in-0 slide-in-from-bottom-5 duration-600 delay-300">
             {interview.role} Interview Results
-          </motion.p>
-        </motion.div>
+          </p>
+        </div>
 
         {/* Score Overview */}
         <motion.div 

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
 import { Sparkles, Zap, Target } from "lucide-react";
 
 import Agent from "@/components/Agent";
@@ -49,31 +48,17 @@ const Page = () => {
       {/* Content */}
       <div className="relative z-10 container mx-auto px-4 py-12">
         {/* Header Section */}
-        <motion.div 
-          className="text-center mb-12"
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-        >
-          <motion.div 
-            className="inline-flex items-center gap-3 mb-6"
-            whileHover={{ scale: 1.05 }}
-            transition={{ duration: 0.2 }}
-          >
+        <div className="text-center mb-12 animate-in fade-in slide-in-from-top-4 duration-600">
+          <div className="inline-flex items-center gap-3 mb-6 hover:scale-105 transition-transform duration-200">
             <div className="relative">
               <div className="w-16 h-16 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg">
                 <Sparkles className="w-8 h-8 text-white" />
               </div>
               <div className="absolute -inset-1 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-2xl blur opacity-30 animate-pulse" />
             </div>
-          </motion.div>
+          </div>
 
-          <motion.h1 
-            className="text-4xl md:text-5xl font-bold mb-6"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.6 }}
-          >
+          <h1 className="text-4xl md:text-5xl font-bold mb-6 animate-in fade-in slide-in-from-bottom-4 duration-600 delay-200">
             <span className="bg-gradient-to-r from-white via-gray-100 to-gray-300 bg-clip-text text-transparent">
               Generate Your
             </span>
@@ -81,25 +66,15 @@ const Page = () => {
             <span className="bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
               AI Interview
             </span>
-          </motion.h1>
+          </h1>
 
-          <motion.p 
-            className="text-gray-300 text-lg md:text-xl max-w-2xl mx-auto mb-8"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3, duration: 0.6 }}
-          >
+          <p className="text-gray-300 text-lg md:text-xl max-w-2xl mx-auto mb-8 animate-in fade-in slide-in-from-bottom-4 duration-600 delay-300">
             Create personalized interview experiences powered by advanced AI technology. 
             Practice with real-time feedback and improve your skills.
-          </motion.p>
+          </p>
 
           {/* Feature highlights */}
-          <motion.div 
-            className="flex flex-wrap justify-center gap-6 mb-12"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4, duration: 0.6 }}
-          >
+          <div className="flex flex-wrap justify-center gap-6 mb-12 animate-in fade-in slide-in-from-bottom-4 duration-600 delay-400">
             <div className="flex items-center gap-2 text-sm text-gray-300">
               <div className="p-2 rounded-lg bg-green-500/20 backdrop-blur-sm">
                 <Zap className="w-4 h-4 text-green-400" />
@@ -118,21 +93,17 @@ const Page = () => {
               </div>
               <span>Industry-specific scenarios</span>
             </div>
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
 
         {/* Agent Component */}
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5, duration: 0.6 }}
-        >
+        <div className="animate-in fade-in slide-in-from-bottom-8 duration-600 delay-500">
           <Agent
             userName={user?.name || "User"}
             userId={user?.id}
             type="generate"
           />
-        </motion.div>
+        </div>
       </div>
 
       {/* Floating elements for visual appeal */}

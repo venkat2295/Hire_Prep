@@ -1,5 +1,4 @@
 import { redirect } from "next/navigation";
-import { motion } from "framer-motion";
 import { Play, Clock, Target, CheckCircle2, User2, Code2, Brain } from "lucide-react";
 
 import Agent from "@/components/Agent";
@@ -45,27 +44,20 @@ const InterviewDetails = async ({ params }: RouteParams) => {
       {/* Content */}
       <div className="relative z-10 container mx-auto px-4 py-8">
         {/* Header Section */}
-        <motion.div 
-          className="mb-8"
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
+        <div 
+          className="mb-8 animate-in fade-in-0 slide-in-from-top-4 duration-600"
         >
           {/* Interview Title Card */}
-          <motion.div 
-            className="glass-card p-6 mb-6"
-            whileHover={{ y: -2 }}
-            transition={{ duration: 0.2 }}
+          <div 
+            className="glass-card p-6 mb-6 hover:-translate-y-0.5 transition-transform duration-200"
           >
             <div className="flex flex-col md:flex-row gap-6 items-start md:items-center justify-between">
               {/* Left side - Interview info */}
               <div className="flex flex-col md:flex-row gap-4 items-start md:items-center flex-1">
                 {/* Avatar and Title */}
                 <div className="flex items-center gap-4">
-                  <motion.div 
-                    className="relative"
-                    whileHover={{ scale: 1.1, rotate: 5 }}
-                    transition={{ duration: 0.2 }}
+                  <div 
+                    className="relative hover:scale-110 hover:rotate-1 transition-transform duration-200"
                   >
                     <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${typeConfig.color} p-[2px] shadow-xl`}>
                       <div className="w-full h-full rounded-2xl bg-black/20 backdrop-blur-sm flex items-center justify-center">
@@ -73,112 +65,86 @@ const InterviewDetails = async ({ params }: RouteParams) => {
                       </div>
                     </div>
                     <div className={`absolute -inset-1 bg-gradient-to-r ${typeConfig.color} rounded-2xl blur opacity-30 animate-pulse`} />
-                  </motion.div>
+                  </div>
 
                   <div>
-                    <motion.h1 
-                      className="text-2xl md:text-3xl font-bold text-white capitalize mb-2"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      transition={{ delay: 0.2 }}
+                    <h1 
+                      className="text-2xl md:text-3xl font-bold text-white capitalize mb-2 animate-in fade-in-0 duration-500 delay-200"
                     >
                       {interview.role} Interview
-                    </motion.h1>
+                    </h1>
                     
-                    <motion.div 
-                      className="flex items-center gap-2 text-sm text-gray-300"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      transition={{ delay: 0.3 }}
+                    <div 
+                      className="flex items-center gap-2 text-sm text-gray-300 animate-in fade-in-0 duration-500 delay-300"
                     >
                       <Clock className="w-4 h-4 text-blue-400" />
                       <span>Estimated: 15-20 minutes</span>
-                    </motion.div>
+                    </div>
                   </div>
                 </div>
 
                 {/* Tech Stack */}
-                <motion.div
-                  className="md:ml-8"
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.4 }}
+                <div
+                  className="md:ml-8 animate-in fade-in-0 slide-in-from-left-5 duration-500 delay-400"
                 >
                   <DisplayTechIcons techStack={interview.techstack} />
-                </motion.div>
+                </div>
               </div>
 
               {/* Right side - Type badge and status */}
               <div className="flex flex-col items-end gap-3">
-                <motion.div
-                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium bg-gradient-to-r ${typeConfig.color} text-white shadow-lg backdrop-blur-sm border border-white/20`}
-                  whileHover={{ scale: 1.05 }}
-                  transition={{ duration: 0.2 }}
+                <div
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium bg-gradient-to-r ${typeConfig.color} text-white shadow-lg backdrop-blur-sm border border-white/20 hover:scale-105 transition-transform duration-200`}
                 >
                   <TypeIcon className="w-4 h-4" />
                   {interview.type}
-                </motion.div>
+                </div>
 
                 {feedback && (
-                  <motion.div
-                    className="flex items-center gap-2 text-sm text-green-400"
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    transition={{ delay: 0.5, type: "spring" }}
+                  <div
+                    className="flex items-center gap-2 text-sm text-green-400 animate-in zoom-in-50 duration-300 delay-500"
                   >
                     <CheckCircle2 className="w-4 h-4" />
                     <span>Completed</span>
-                  </motion.div>
+                  </div>
                 )}
               </div>
             </div>
 
             {/* Progress indicator for questions */}
-            <motion.div 
-              className="mt-6 pt-6 border-t border-white/10"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.6 }}
+            <div 
+              className="mt-6 pt-6 border-t border-white/10 animate-in fade-in-0 slide-in-from-bottom-5 duration-500 delay-600"
             >
               <div className="flex items-center justify-between text-sm text-gray-300 mb-2">
                 <span>Interview Questions</span>
                 <span>{interview.questions?.length || 0} questions</span>
               </div>
               <div className="w-full bg-white/10 rounded-full h-2 backdrop-blur-sm">
-                <motion.div 
-                  className={`h-full bg-gradient-to-r ${typeConfig.color} rounded-full`}
-                  initial={{ width: 0 }}
-                  animate={{ width: feedback ? "100%" : "0%" }}
-                  transition={{ delay: 0.8, duration: 1 }}
+                <div 
+                  className={`h-full bg-gradient-to-r ${typeConfig.color} rounded-full transition-all duration-1000 delay-800 ${feedback ? 'w-full' : 'w-0'}`}
                 />
               </div>
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
 
           {/* Action prompt */}
           {!feedback && (
-            <motion.div
-              className="text-center mb-8"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.7 }}
+            <div
+              className="text-center mb-8 animate-in fade-in-0 slide-in-from-bottom-5 duration-500 delay-700"
             >
-              <motion.div 
-                className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-green-500/20 to-emerald-500/20 rounded-full text-green-400 border border-green-400/30 backdrop-blur-sm"
-                whileHover={{ scale: 1.05 }}
+              <div 
+                className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-green-500/20 to-emerald-500/20 rounded-full text-green-400 border border-green-400/30 backdrop-blur-sm hover:scale-105 transition-transform duration-200"
               >
                 <Play className="w-5 h-5" />
                 <span className="font-medium">Ready to start your interview?</span>
-              </motion.div>
-            </motion.div>
+              </div>
+            </div>
           )}
-        </motion.div>
+        </div>
 
         {/* Agent Component */}
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.8, duration: 0.6 }}
+        <div
+          className="animate-in fade-in-0 slide-in-from-bottom-10 duration-600 delay-800"
         >
           <Agent
             userName={user?.name || "User"}
@@ -188,7 +154,7 @@ const InterviewDetails = async ({ params }: RouteParams) => {
             questions={interview.questions}
             feedbackId={feedback?.id}
           />
-        </motion.div>
+        </div>
       </div>
 
       {/* Floating elements */}
