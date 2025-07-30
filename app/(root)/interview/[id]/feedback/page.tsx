@@ -1,7 +1,7 @@
 import dayjs from "dayjs";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Calendar, Trophy, Home, RotateCcw } from "lucide-react";
+import { Calendar, Trophy, Home, RotateCcw, BarChart3, Award, CheckCircle2, Lightbulb, TrendingUp } from "lucide-react";
 
 import {
   getFeedbackByInterviewId,
@@ -70,34 +70,27 @@ const Feedback = async ({ params }: RouteParams) => {
         </div>
 
         {/* Score Overview */}
-        <motion.div 
-          className="glass-card p-8 mb-8"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4, duration: 0.6 }}
+        <div 
+          className="glass-card p-8 mb-8 animate-in fade-in slide-in-from-bottom-4 duration-600 delay-[400ms]"
         >
           <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-6">
             {/* Score Display */}
             <div className="text-center md:text-left">
-              <motion.div 
-                className="text-6xl font-bold mb-2"
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{ delay: 0.6, type: "spring", bounce: 0.5 }}
+              <div 
+                className="text-6xl font-bold mb-2 animate-in zoom-in-50 duration-600 delay-[600ms]"
               >
                 <span className={`${getScoreColor(feedback.totalScore || 0)}`}>
                   {feedback.totalScore}
                 </span>
                 <span className="text-gray-500 text-4xl">/100</span>
-              </motion.div>
+              </div>
               <p className="text-gray-300">Overall Score</p>
             </div>
 
             {/* Stats */}
             <div className="flex gap-6">
-              <motion.div 
-                className="text-center"
-                whileHover={{ scale: 1.05 }}
+              <div 
+                className="text-center hover:scale-105 transition-transform duration-200"
               >
                 <div className="p-3 rounded-xl bg-blue-500/20 backdrop-blur-sm mb-2 mx-auto w-fit">
                   <Calendar className="w-6 h-6 text-blue-400" />
@@ -107,11 +100,10 @@ const Feedback = async ({ params }: RouteParams) => {
                     ? dayjs(feedback.createdAt).format("MMM D, YYYY")
                     : "N/A"}
                 </p>
-              </motion.div>
+              </div>
 
-              <motion.div 
-                className="text-center"
-                whileHover={{ scale: 1.05 }}
+              <div 
+                className="text-center hover:scale-105 transition-transform duration-200"
               >
                 <div className="p-3 rounded-xl bg-purple-500/20 backdrop-blur-sm mb-2 mx-auto w-fit">
                   <BarChart3 className="w-6 h-6 text-purple-400" />
@@ -119,19 +111,14 @@ const Feedback = async ({ params }: RouteParams) => {
                 <p className="text-sm text-gray-300">
                   {feedback.categoryScores?.length || 0} Categories
                 </p>
-              </motion.div>
+              </div>
             </div>
           </div>
-        </motion.div>
+        </div>
 
         {/* Overall Assessment */}
         {feedback.finalAssessment && (
-          <motion.div 
-            className="glass-card p-6 mb-8"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5, duration: 0.6 }}
-          >
+          <div className="glass-card p-6 mb-8 animate-in fade-in slide-in-from-bottom-4 duration-600 delay-500">
             <div className="flex items-center gap-3 mb-4">
               <div className="p-2 rounded-lg bg-indigo-500/20 backdrop-blur-sm">
                 <Award className="w-5 h-5 text-indigo-400" />
@@ -139,17 +126,12 @@ const Feedback = async ({ params }: RouteParams) => {
               <h2 className="text-xl font-semibold text-white">Overall Assessment</h2>
             </div>
             <p className="text-gray-300 leading-relaxed">{feedback.finalAssessment}</p>
-          </motion.div>
+          </div>
         )}
 
         {/* Category Breakdown */}
         {feedback.categoryScores && feedback.categoryScores.length > 0 && (
-          <motion.div 
-            className="glass-card p-6 mb-8"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.6, duration: 0.6 }}
-          >
+          <div className="glass-card p-6 mb-8 animate-in fade-in slide-in-from-bottom-4 duration-600 delay-600">
             <div className="flex items-center gap-3 mb-6">
               <div className="p-2 rounded-lg bg-cyan-500/20 backdrop-blur-sm">
                 <BarChart3 className="w-5 h-5 text-cyan-400" />
@@ -159,13 +141,9 @@ const Feedback = async ({ params }: RouteParams) => {
             
             <div className="space-y-6">
               {feedback.categoryScores.map((category, index) => (
-                <motion.div 
+                <div 
                   key={index}
-                  className="bg-white/5 rounded-xl p-4 backdrop-blur-sm border border-white/10"
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.7 + index * 0.1 }}
-                  whileHover={{ scale: 1.02 }}
+                  className="bg-white/5 rounded-xl p-4 backdrop-blur-sm border border-white/10 hover:scale-[1.02] transition-transform duration-200"
                 >
                   <div className="flex items-center justify-between mb-3">
                     <h3 className="font-semibold text-white">{category.name}</h3>
@@ -174,30 +152,23 @@ const Feedback = async ({ params }: RouteParams) => {
                     </span>
                   </div>
                   <div className="w-full bg-white/10 rounded-full h-2 mb-3">
-                    <motion.div 
-                      className={`h-full bg-gradient-to-r ${getScoreGradient(category.score)} rounded-full`}
-                      initial={{ width: 0 }}
-                      animate={{ width: `${category.score}%` }}
-                      transition={{ delay: 0.8 + index * 0.1, duration: 1 }}
+                    <div 
+                      className={`h-full bg-gradient-to-r ${getScoreGradient(category.score)} rounded-full animate-pulse`}
+                      style={{ width: `${category.score}%` }}
                     />
                   </div>
                   <p className="text-gray-300 text-sm">{category.comment}</p>
-                </motion.div>
+                </div>
               ))}
             </div>
-          </motion.div>
+          </div>
         )}
 
         {/* Strengths and Improvements */}
         <div className="grid md:grid-cols-2 gap-6 mb-8">
           {/* Strengths */}
           {feedback.strengths && feedback.strengths.length > 0 && (
-            <motion.div 
-              className="glass-card p-6"
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.7, duration: 0.6 }}
-            >
+            <div className="glass-card p-6 animate-in fade-in slide-in-from-left-4 duration-600 delay-700">
               <div className="flex items-center gap-3 mb-4">
                 <div className="p-2 rounded-lg bg-green-500/20 backdrop-blur-sm">
                   <CheckCircle2 className="w-5 h-5 text-green-400" />
@@ -206,29 +177,22 @@ const Feedback = async ({ params }: RouteParams) => {
               </div>
               <ul className="space-y-3">
                 {feedback.strengths.map((strength, index) => (
-                  <motion.li 
+                  <li 
                     key={index}
-                    className="flex items-start gap-3 text-gray-300"
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.8 + index * 0.1 }}
+                    className="flex items-start gap-3 text-gray-300 animate-in fade-in slide-in-from-bottom-2 duration-400"
+                    style={{ animationDelay: `${800 + index * 100}ms` }}
                   >
                     <CheckCircle2 className="w-4 h-4 text-green-400 mt-0.5 flex-shrink-0" />
                     {strength}
-                  </motion.li>
+                  </li>
                 ))}
               </ul>
-            </motion.div>
+            </div>
           )}
 
           {/* Areas for Improvement */}
           {feedback.areasForImprovement && feedback.areasForImprovement.length > 0 && (
-            <motion.div 
-              className="glass-card p-6"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.7, duration: 0.6 }}
-            >
+            <div className="glass-card p-6 animate-in fade-in slide-in-from-right-4 duration-600 delay-700">
               <div className="flex items-center gap-3 mb-4">
                 <div className="p-2 rounded-lg bg-yellow-500/20 backdrop-blur-sm">
                   <Lightbulb className="w-5 h-5 text-yellow-400" />
@@ -237,62 +201,47 @@ const Feedback = async ({ params }: RouteParams) => {
               </div>
               <ul className="space-y-3">
                 {feedback.areasForImprovement.map((area, index) => (
-                  <motion.li 
+                  <li 
                     key={index}
-                    className="flex items-start gap-3 text-gray-300"
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.8 + index * 0.1 }}
+                    className="flex items-start gap-3 text-gray-300 animate-in fade-in slide-in-from-bottom-2 duration-400"
+                    style={{ animationDelay: `${800 + index * 100}ms` }}
                   >
                     <TrendingUp className="w-4 h-4 text-yellow-400 mt-0.5 flex-shrink-0" />
                     {area}
-                  </motion.li>
+                  </li>
                 ))}
               </ul>
-            </motion.div>
+            </div>
           )}
         </div>
 
         {/* Action Buttons */}
-        <motion.div 
-          className="flex flex-col sm:flex-row gap-4"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.9, duration: 0.6 }}
-        >
-          <motion.div 
-            className="flex-1"
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-          >
+        <div className="flex flex-col sm:flex-row gap-4 animate-in fade-in slide-in-from-bottom-4 duration-600 delay-900">
+          <div className="flex-1">
             <Link
               href="/"
-              className="w-full inline-flex items-center justify-center gap-3 px-6 py-3 bg-white/10 hover:bg-white/20 text-white font-medium rounded-xl transition-all duration-200 border border-white/20 backdrop-blur-sm group"
+              className="w-full inline-flex items-center justify-center gap-3 px-6 py-3 bg-white/10 hover:bg-white/20 text-white font-medium rounded-xl transition-all duration-200 border border-white/20 backdrop-blur-sm group hover:scale-[1.02]"
             >
               <Home className="w-5 h-5 group-hover:-translate-x-1 transition-transform duration-200" />
               <span>Back to Dashboard</span>
             </Link>
-          </motion.div>
+          </div>
 
-          <motion.div 
-            className="flex-1"
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-          >
+          <div className="flex-1">
             <Link
               href={`/interview/${id}`}
-              className="w-full inline-flex items-center justify-center gap-3 px-6 py-3 bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-medium rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 border border-white/20 backdrop-blur-sm group"
+              className="w-full inline-flex items-center justify-center gap-3 px-6 py-3 bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-medium rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 border border-white/20 backdrop-blur-sm group hover:scale-[1.02]"
             >
               <RotateCcw className="w-5 h-5 group-hover:rotate-180 transition-transform duration-300" />
               <span>Retake Interview</span>
             </Link>
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
       </div>
 
       {/* Floating elements */}
-      <div className="absolute top-20 left-10 w-32 h-32 bg-gradient-to-r from-green-500/10 to-emerald-500/10 rounded-full blur-xl animate-float" />
-      <div className="absolute bottom-20 right-10 w-40 h-40 bg-gradient-to-r from-purple-500/10 to-pink-500/10 rounded-full blur-xl animate-float-delayed" />
+      <div className="absolute top-20 left-10 w-32 h-32 bg-gradient-to-r from-green-500/10 to-emerald-500/10 rounded-full blur-xl animate-pulse" />
+      <div className="absolute bottom-20 right-10 w-40 h-40 bg-gradient-to-r from-purple-500/10 to-pink-500/10 rounded-full blur-xl animate-pulse" />
     </div>
   );
 };

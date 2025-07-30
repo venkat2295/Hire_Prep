@@ -118,12 +118,35 @@ const Agent = ({
     setCallStatus(CallStatus.CONNECTING);
 
     try {
+      // Validate required data before making the call
+      if (!userId) {
+        console.error("❌ User ID is missing");
+        throw new Error("User ID is required but not available");
+      }
+      
+      if (!userName) {
+        console.error("❌ User name is missing");
+        throw new Error("User name is required but not available");
+      }
+      
+      console.log("=== AGENT COMPONENT DEBUG ===");
+      console.log("Starting VAPI call with:", {
+        type,
+        userName,
+        userId,
+        userIdLength: userId?.length,
+        userIdType: typeof userId,
+        userIdCharCodes: Array.from(userId).map(c => c.charCodeAt(0))
+      });
+
       if (type === "generate") {
         // Use the assistant ID for generation
         const assistantId = process.env.NEXT_PUBLIC_VAPI_ASSISTANT_ID;
         if (!assistantId) {
           throw new Error("VAPI Assistant ID not configured");
         }
+        
+        console.log("Calling VAPI with userId:", userId);
         
         await vapi.start(assistantId, {
           variableValues: {
@@ -207,7 +230,11 @@ const Agent = ({
       )}
 
       <div className="w-full flex justify-center">
-        {callStatus !== "ACTIVE" ? (
+        {!userId || !userName ? (
+          <button className="btn-call opacity-50 cursor-not-allowed" disabled>
+            <span className="relative">Loading...</span>
+          </button>
+        ) : callStatus !== "ACTIVE" ? (
           <button className="relative btn-call" onClick={() => handleCall()}>
             <span
               className={cn(

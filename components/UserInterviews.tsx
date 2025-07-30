@@ -24,17 +24,29 @@ const UserInterviews = () => {
   useEffect(() => {
     const fetchInterviews = async () => {
       try {
+        console.log("=== FETCHING USER INTERVIEWS ===");
+        console.log("Fetching from /api/interviews");
+        
         const response = await fetch('/api/interviews')
         const data = await response.json()
         
+        console.log("API response:", data);
+        
         if (data.success) {
+          console.log("✅ Found", data.interviews.length, "interviews");
+          console.log("Interview details:", data.interviews.map((i: Interview) => ({
+            id: i.id,
+            role: i.role,
+            userId: i.userId
+          })));
           setInterviews(data.interviews)
         } else {
+          console.log("❌ API error:", data.error);
           setError(data.error || 'Failed to fetch interviews')
         }
       } catch (err) {
+        console.error('❌ Fetch error:', err);
         setError('Failed to fetch interviews')
-        console.error('Error fetching interviews:', err)
       } finally {
         setLoading(false)
       }

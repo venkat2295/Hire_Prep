@@ -4,11 +4,10 @@
 const testVAPIIntegration = async () => {
   const testPayload = {
     type: "technical",
-    role: "Software Engineer",
+    role: "Software Engineer", 
     level: "Senior",
     techstack: "React,Node.js,TypeScript",
-    amount: "3",
-    userid: "test-user-123"
+    amount: "3"
   };
 
   try {
