@@ -47,7 +47,10 @@ export async function signUp(params: SignUpParams) {
         // resumeURL,
       });
     } catch (firestoreError) {
-      console.log("Firestore API not available, user will be created on first sign-in:", firestoreError);
+      console.log(
+        "Firestore API not available, user will be created on first sign-in:",
+        firestoreError
+      );
       // Continue with success - user will be created when they sign in
     }
 
@@ -59,7 +62,12 @@ export async function signUp(params: SignUpParams) {
     console.error("Error creating user:", error);
 
     // Handle Firebase specific errors
-    if (error && typeof error === 'object' && 'code' in error && error.code === "auth/email-already-exists") {
+    if (
+      error &&
+      typeof error === "object" &&
+      "code" in error &&
+      error.code === "auth/email-already-exists"
+    ) {
       return {
         success: false,
         message: "This email is already in use",
@@ -85,7 +93,7 @@ export async function signIn(params: SignInParams) {
       };
 
     await setSessionCookie(idToken);
-    
+
     return {
       success: true,
       message: "Signed in successfully.",
@@ -123,13 +131,13 @@ export async function getCurrentUser(): Promise<User | null> {
         .collection("users")
         .doc(decodedClaims.uid)
         .get();
-      
+
       if (!userRecord.exists) {
         // User exists in Firebase Auth but not in Firestore, create basic user
         const userData = {
           id: decodedClaims.uid,
-          email: decodedClaims.email || '',
-          name: decodedClaims.name || 'User',
+          email: decodedClaims.email || "",
+          name: decodedClaims.name || "User",
         };
 
         try {
@@ -150,13 +158,16 @@ export async function getCurrentUser(): Promise<User | null> {
         id: userRecord.id,
       } as User;
     } catch (firestoreError: unknown) {
-      console.log("Firestore API error, using Firebase Auth data:", firestoreError);
-      
+      console.log(
+        "Firestore API error, using Firebase Auth data:",
+        firestoreError
+      );
+
       // If Firestore is not available, use Firebase Auth claims
       return {
         id: decodedClaims.uid,
-        email: decodedClaims.email || '',
-        name: decodedClaims.name || 'User',
+        email: decodedClaims.email || "",
+        name: decodedClaims.name || "User",
       } as User;
     }
   } catch (error: unknown) {
@@ -164,8 +175,10 @@ export async function getCurrentUser(): Promise<User | null> {
 
     // Check if it's an audience mismatch error (old project cookies)
     const errorMessage = error instanceof Error ? error.message : String(error);
-    if (errorMessage.includes("incorrect \"aud\" (audience) claim") || 
-        errorMessage.includes("prepwise-ec3a1")) {
+    if (
+      errorMessage.includes('incorrect "aud" (audience) claim') ||
+      errorMessage.includes("prepwise-ec3a1")
+    ) {
       console.log("Detected old project session cookie, clearing...");
     }
 
@@ -181,4 +194,3 @@ export async function isAuthenticated() {
   const user = await getCurrentUser();
   return !!user;
 }
-

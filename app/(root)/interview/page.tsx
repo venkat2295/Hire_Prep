@@ -44,7 +44,7 @@ const Page = () => {
       {/* Background Effects */}
       <div className="absolute inset-0 bg-gradient-to-br from-indigo-900/10 via-purple-900/5 to-pink-900/10" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(99,102,241,0.1)_0%,_transparent_50%)]" />
-      
+
       {/* Content */}
       <div className="relative z-10 container mx-auto px-4 py-12">
         {/* Header Section */}
@@ -69,8 +69,9 @@ const Page = () => {
           </h1>
 
           <p className="text-gray-300 text-lg md:text-xl max-w-2xl mx-auto mb-8 animate-in fade-in slide-in-from-bottom-4 duration-600 delay-300">
-            Create personalized interview experiences powered by advanced AI technology. 
-            Practice with real-time feedback and improve your skills.
+            Create personalized interview experiences powered by advanced AI
+            technology. Practice with real-time feedback and improve your
+            skills.
           </p>
 
           {/* Feature highlights */}

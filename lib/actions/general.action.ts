@@ -129,11 +129,10 @@ export async function getInterviewsByUserId(
     .get();
 
   // Sort in JavaScript instead of Firestore to avoid index requirement
-  const sortedInterviews = interviews.docs
-    .map((doc) => ({
-      id: doc.id,
-      ...doc.data(),
-    })) as Interview[];
+  const sortedInterviews = interviews.docs.map((doc) => ({
+    id: doc.id,
+    ...doc.data(),
+  })) as Interview[];
 
   // Sort by createdAt in descending order (newest first)
   return sortedInterviews.sort((a, b) => {

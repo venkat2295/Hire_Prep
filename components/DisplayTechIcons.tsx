@@ -6,7 +6,9 @@ import { useState, useEffect } from "react";
 import { cn, getTechLogos } from "@/lib/utils";
 
 const DisplayTechIcons = ({ techStack }: TechIconProps) => {
-  const [techIcons, setTechIcons] = useState<Array<{tech: string; url: string}>>([]);
+  const [techIcons, setTechIcons] = useState<
+    Array<{ tech: string; url: string }>
+  >([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {

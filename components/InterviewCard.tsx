@@ -3,7 +3,16 @@
 import dayjs from "dayjs";
 import Link from "next/link";
 import { useState, useEffect } from "react";
-import { Calendar, Star, Target, ExternalLink, CheckCircle2, Code2, User2, Brain } from "lucide-react";
+import {
+  Calendar,
+  Star,
+  Target,
+  ExternalLink,
+  CheckCircle2,
+  Code2,
+  User2,
+  Brain,
+} from "lucide-react";
 
 import DisplayTechIcons from "./DisplayTechIcons";
 
@@ -18,7 +27,11 @@ const InterviewCard = ({
   techstack,
   createdAt,
 }: InterviewCardProps) => {
-  const [feedback, setFeedback] = useState<{createdAt?: string; totalScore?: number; finalAssessment?: string} | null>(null);
+  const [feedback, setFeedback] = useState<{
+    createdAt?: string;
+    totalScore?: number;
+    finalAssessment?: string;
+  } | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -44,26 +57,26 @@ const InterviewCard = ({
 
   const getBadgeConfig = (type: string) => {
     const configs = {
-      Behavioral: { 
-        bg: "gradient-orange", 
+      Behavioral: {
+        bg: "gradient-orange",
         text: "text-white",
-        icon: User2 
+        icon: User2,
       },
-      Mixed: { 
-        bg: "gradient-purple", 
+      Mixed: {
+        bg: "gradient-purple",
         text: "text-white",
-        icon: Brain 
+        icon: Brain,
       },
-      Technical: { 
-        bg: "gradient-blue", 
+      Technical: {
+        bg: "gradient-blue",
         text: "text-white",
-        icon: Code2 
+        icon: Code2,
       },
-      default: { 
-        bg: "gradient-cyan", 
+      default: {
+        bg: "gradient-cyan",
         text: "text-white",
-        icon: Target 
-      }
+        icon: Target,
+      },
     };
     return configs[type as keyof typeof configs] || configs.default;
   };
@@ -100,7 +113,7 @@ const InterviewCard = ({
     <div className="glass-card w-[380px] max-sm:w-full min-h-[420px] overflow-hidden group hover:-translate-y-2 hover:scale-105 transition-all duration-300">
       {/* Background Gradient Overlay */}
       <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-white/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-      
+
       {/* Content */}
       <div className="relative h-full p-6 flex flex-col">
         {/* Header with Badge */}
@@ -148,7 +161,10 @@ const InterviewCard = ({
 
           <div className="flex items-center gap-2 text-sm hover:scale-105 transition-transform duration-200">
             <div className="p-1.5 rounded-lg bg-white/10 backdrop-blur-sm">
-              <Star className={cn("w-4 h-4", getScoreColor(feedback?.totalScore))} fill="currentColor" />
+              <Star
+                className={cn("w-4 h-4", getScoreColor(feedback?.totalScore))}
+                fill="currentColor"
+              />
             </div>
             <span className={getScoreColor(feedback?.totalScore)}>
               {feedback?.totalScore || "---"}/100

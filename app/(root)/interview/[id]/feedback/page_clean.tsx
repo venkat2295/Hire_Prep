@@ -1,7 +1,16 @@
 import dayjs from "dayjs";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Calendar, Trophy, Home, RotateCcw, BarChart3, Award, CheckCircle2, Lightbulb } from "lucide-react";
+import {
+  Calendar,
+  Trophy,
+  Home,
+  RotateCcw,
+  BarChart3,
+  Award,
+  CheckCircle2,
+  Lightbulb,
+} from "lucide-react";
 
 import {
   getFeedbackByInterviewId,
@@ -18,9 +27,9 @@ const Feedback = async ({ params }: RouteParams) => {
   }
 
   // Get the interview details
-  const interview = await getInterviewById({ 
-    interviewId: id, 
-    userId: user?.id || "" 
+  const interview = await getInterviewById({
+    interviewId: id,
+    userId: user?.id || "",
   });
 
   if (!interview) {
@@ -28,9 +37,9 @@ const Feedback = async ({ params }: RouteParams) => {
   }
 
   // Get feedback for this interview
-  const feedback = await getFeedbackByInterviewId({ 
-    interviewId: id, 
-    userId: user?.id || "" 
+  const feedback = await getFeedbackByInterviewId({
+    interviewId: id,
+    userId: user?.id || "",
   });
 
   if (!feedback) {
@@ -56,7 +65,7 @@ const Feedback = async ({ params }: RouteParams) => {
       {/* Background Elements */}
       <div className="absolute inset-0 bg-[url('/pattern.png')] opacity-5" />
       <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-transparent to-gray-900/50" />
-      
+
       <div className="relative z-10 container mx-auto px-4 py-8">
         {/* Header */}
         <div className="animate-in fade-in slide-in-from-top-4 duration-600">
@@ -132,9 +141,13 @@ const Feedback = async ({ params }: RouteParams) => {
               <div className="p-2 rounded-lg bg-indigo-500/20 backdrop-blur-sm">
                 <Award className="w-5 h-5 text-indigo-400" />
               </div>
-              <h3 className="text-xl font-semibold text-white">Overall Assessment</h3>
+              <h3 className="text-xl font-semibold text-white">
+                Overall Assessment
+              </h3>
             </div>
-            <p className="text-gray-300 leading-relaxed">{feedback.finalAssessment}</p>
+            <p className="text-gray-300 leading-relaxed">
+              {feedback.finalAssessment}
+            </p>
           </div>
         )}
 
@@ -144,16 +157,26 @@ const Feedback = async ({ params }: RouteParams) => {
             <div className="p-2 rounded-lg bg-cyan-500/20 backdrop-blur-sm">
               <BarChart3 className="w-5 h-5 text-cyan-400" />
             </div>
-            <h3 className="text-xl font-semibold text-white">Performance Breakdown</h3>
+            <h3 className="text-xl font-semibold text-white">
+              Performance Breakdown
+            </h3>
           </div>
 
           <div className="space-y-4">
             {feedback.categoryScores?.map((category: any, index: number) => (
-              <div key={index} className="animate-in fade-in slide-in-from-left-4 duration-400" style={{ animationDelay: `${700 + index * 100}ms` }}>
+              <div
+                key={index}
+                className="animate-in fade-in slide-in-from-left-4 duration-400"
+                style={{ animationDelay: `${700 + index * 100}ms` }}
+              >
                 <div className="flex justify-between items-center mb-2">
-                  <span className="text-white font-medium">{category.category}</span>
+                  <span className="text-white font-medium">
+                    {category.category}
+                  </span>
                   <div className="flex items-center gap-2">
-                    <span className={`font-bold ${getScoreColor(category.score)}`}>
+                    <span
+                      className={`font-bold ${getScoreColor(category.score)}`}
+                    >
                       {category.score}/100
                     </span>
                     <span className="text-xs px-2 py-1 rounded-full bg-gray-700 text-gray-300">
@@ -162,10 +185,15 @@ const Feedback = async ({ params }: RouteParams) => {
                   </div>
                 </div>
                 <div className="w-full bg-gray-700 rounded-full h-2">
-                  <div 
-                    className={`h-2 rounded-full transition-all duration-1000 delay-[${700 + index * 100}ms] ${
-                      category.score >= 80 ? 'bg-green-400' :
-                      category.score >= 60 ? 'bg-yellow-400' : 'bg-red-400'
+                  <div
+                    className={`h-2 rounded-full transition-all duration-1000 delay-[${
+                      700 + index * 100
+                    }ms] ${
+                      category.score >= 80
+                        ? "bg-green-400"
+                        : category.score >= 60
+                        ? "bg-yellow-400"
+                        : "bg-red-400"
                     }`}
                     style={{ width: `${category.score}%` }}
                   />
@@ -188,7 +216,11 @@ const Feedback = async ({ params }: RouteParams) => {
               </div>
               <ul className="space-y-3">
                 {feedback.strengths.map((strength: string, index: number) => (
-                  <li key={index} className="flex items-start gap-3 text-gray-300 animate-in fade-in slide-in-from-left-2 duration-400" style={{ animationDelay: `${800 + index * 100}ms` }}>
+                  <li
+                    key={index}
+                    className="flex items-start gap-3 text-gray-300 animate-in fade-in slide-in-from-left-2 duration-400"
+                    style={{ animationDelay: `${800 + index * 100}ms` }}
+                  >
                     <CheckCircle2 className="w-4 h-4 text-green-400 mt-0.5 flex-shrink-0" />
                     <span>{strength}</span>
                   </li>
@@ -204,15 +236,23 @@ const Feedback = async ({ params }: RouteParams) => {
                 <div className="p-2 rounded-lg bg-yellow-500/20 backdrop-blur-sm">
                   <Lightbulb className="w-5 h-5 text-yellow-400" />
                 </div>
-                <h3 className="text-xl font-semibold text-white">Areas for Improvement</h3>
+                <h3 className="text-xl font-semibold text-white">
+                  Areas for Improvement
+                </h3>
               </div>
               <ul className="space-y-3">
-                {feedback.improvements.map((improvement: string, index: number) => (
-                  <li key={index} className="flex items-start gap-3 text-gray-300 animate-in fade-in slide-in-from-right-2 duration-400" style={{ animationDelay: `${800 + index * 100}ms` }}>
-                    <Lightbulb className="w-4 h-4 text-yellow-400 mt-0.5 flex-shrink-0" />
-                    <span>{improvement}</span>
-                  </li>
-                ))}
+                {feedback.improvements.map(
+                  (improvement: string, index: number) => (
+                    <li
+                      key={index}
+                      className="flex items-start gap-3 text-gray-300 animate-in fade-in slide-in-from-right-2 duration-400"
+                      style={{ animationDelay: `${800 + index * 100}ms` }}
+                    >
+                      <Lightbulb className="w-4 h-4 text-yellow-400 mt-0.5 flex-shrink-0" />
+                      <span>{improvement}</span>
+                    </li>
+                  )
+                )}
               </ul>
             </div>
           )}

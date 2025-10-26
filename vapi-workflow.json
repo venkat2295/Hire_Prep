@@ -91,7 +91,14 @@
         "type": "apiRequest",
         "body": {
           "type": "object",
-          "required": ["role", "type", "level", "techstack", "amount", "userid"],
+          "required": [
+            "role",
+            "type",
+            "level",
+            "techstack",
+            "amount",
+            "userid"
+          ],
           "properties": {
             "role": {
               "type": "string",
@@ -129,7 +136,14 @@
           "name": "generate_interview_questions",
           "parameters": {
             "type": "object",
-            "required": ["role", "type", "level", "techstack", "amount", "userid"],
+            "required": [
+              "role",
+              "type",
+              "level",
+              "techstack",
+              "amount",
+              "userid"
+            ],
             "properties": {
               "role": {
                 "type": "string",

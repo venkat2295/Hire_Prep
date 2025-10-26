@@ -123,12 +123,12 @@ const Agent = ({
         console.error("❌ User ID is missing");
         throw new Error("User ID is required but not available");
       }
-      
+
       if (!userName) {
         console.error("❌ User name is missing");
         throw new Error("User name is required but not available");
       }
-      
+
       console.log("=== AGENT COMPONENT DEBUG ===");
       console.log("Starting VAPI call with:", {
         type,
@@ -136,7 +136,7 @@ const Agent = ({
         userId,
         userIdLength: userId?.length,
         userIdType: typeof userId,
-        userIdCharCodes: Array.from(userId).map(c => c.charCodeAt(0))
+        userIdCharCodes: Array.from(userId).map((c) => c.charCodeAt(0)),
       });
 
       if (type === "generate") {
@@ -145,9 +145,9 @@ const Agent = ({
         if (!assistantId) {
           throw new Error("VAPI Assistant ID not configured");
         }
-        
+
         console.log("Calling VAPI with userId:", userId);
-        
+
         await vapi.start(assistantId, {
           variableValues: {
             username: userName,
@@ -231,11 +231,17 @@ const Agent = ({
 
       <div className="w-full flex justify-center">
         {!userId || !userName ? (
-          <button className="btn-call opacity-50 cursor-not-allowed" disabled>
+          <button
+            className="btn-call opacity-50 cursor-not-allowed"
+            disabled
+          >
             <span className="relative">Loading...</span>
           </button>
         ) : callStatus !== "ACTIVE" ? (
-          <button className="relative btn-call" onClick={() => handleCall()}>
+          <button
+            className="relative btn-call"
+            onClick={() => handleCall()}
+          >
             <span
               className={cn(
                 "absolute animate-ping rounded-full opacity-75",
@@ -250,7 +256,10 @@ const Agent = ({
             </span>
           </button>
         ) : (
-          <button className="btn-disconnect" onClick={() => handleDisconnect()}>
+          <button
+            className="btn-disconnect"
+            onClick={() => handleDisconnect()}
+          >
             End
           </button>
         )}

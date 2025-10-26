@@ -1,7 +1,17 @@
 import dayjs from "dayjs";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Calendar, Trophy, Home, RotateCcw, BarChart3, Award, CheckCircle2, Lightbulb, TrendingUp } from "lucide-react";
+import {
+  Calendar,
+  Trophy,
+  Home,
+  RotateCcw,
+  BarChart3,
+  Award,
+  CheckCircle2,
+  Lightbulb,
+  TrendingUp,
+} from "lucide-react";
 
 import {
   getFeedbackByInterviewId,
@@ -40,21 +50,25 @@ const Feedback = async ({ params }: RouteParams) => {
       {/* Background Effects */}
       <div className="absolute inset-0 bg-gradient-to-br from-indigo-900/10 via-purple-900/5 to-pink-900/10" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(99,102,241,0.1)_0%,_transparent_50%)]" />
-      
+
       {/* Content */}
       <div className="relative z-10 container mx-auto px-4 py-8 max-w-4xl">
         {/* Header */}
-        <div 
-          className="text-center mb-12 animate-in fade-in-0 slide-in-from-top-5 duration-600"
-        >
-          <div 
-            className="inline-flex items-center gap-3 mb-6 hover:scale-105 transition-transform duration-200"
-          >
+        <div className="text-center mb-12 animate-in fade-in-0 slide-in-from-top-5 duration-600">
+          <div className="inline-flex items-center gap-3 mb-6 hover:scale-105 transition-transform duration-200">
             <div className="relative">
-              <div className={`w-16 h-16 bg-gradient-to-br ${getScoreGradient(feedback.totalScore || 0)} rounded-2xl flex items-center justify-center shadow-lg`}>
+              <div
+                className={`w-16 h-16 bg-gradient-to-br ${getScoreGradient(
+                  feedback.totalScore || 0
+                )} rounded-2xl flex items-center justify-center shadow-lg`}
+              >
                 <Trophy className="w-8 h-8 text-white" />
               </div>
-              <div className={`absolute -inset-1 bg-gradient-to-r ${getScoreGradient(feedback.totalScore || 0)} rounded-2xl blur opacity-30 animate-pulse`} />
+              <div
+                className={`absolute -inset-1 bg-gradient-to-r ${getScoreGradient(
+                  feedback.totalScore || 0
+                )} rounded-2xl blur opacity-30 animate-pulse`}
+              />
             </div>
           </div>
 
@@ -70,15 +84,11 @@ const Feedback = async ({ params }: RouteParams) => {
         </div>
 
         {/* Score Overview */}
-        <div 
-          className="glass-card p-8 mb-8 animate-in fade-in slide-in-from-bottom-4 duration-600 delay-[400ms]"
-        >
+        <div className="glass-card p-8 mb-8 animate-in fade-in slide-in-from-bottom-4 duration-600 delay-[400ms]">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-6">
             {/* Score Display */}
             <div className="text-center md:text-left">
-              <div 
-                className="text-6xl font-bold mb-2 animate-in zoom-in-50 duration-600 delay-[600ms]"
-              >
+              <div className="text-6xl font-bold mb-2 animate-in zoom-in-50 duration-600 delay-[600ms]">
                 <span className={`${getScoreColor(feedback.totalScore || 0)}`}>
                   {feedback.totalScore}
                 </span>
@@ -89,9 +99,7 @@ const Feedback = async ({ params }: RouteParams) => {
 
             {/* Stats */}
             <div className="flex gap-6">
-              <div 
-                className="text-center hover:scale-105 transition-transform duration-200"
-              >
+              <div className="text-center hover:scale-105 transition-transform duration-200">
                 <div className="p-3 rounded-xl bg-blue-500/20 backdrop-blur-sm mb-2 mx-auto w-fit">
                   <Calendar className="w-6 h-6 text-blue-400" />
                 </div>
@@ -102,9 +110,7 @@ const Feedback = async ({ params }: RouteParams) => {
                 </p>
               </div>
 
-              <div 
-                className="text-center hover:scale-105 transition-transform duration-200"
-              >
+              <div className="text-center hover:scale-105 transition-transform duration-200">
                 <div className="p-3 rounded-xl bg-purple-500/20 backdrop-blur-sm mb-2 mx-auto w-fit">
                   <BarChart3 className="w-6 h-6 text-purple-400" />
                 </div>
@@ -123,9 +129,13 @@ const Feedback = async ({ params }: RouteParams) => {
               <div className="p-2 rounded-lg bg-indigo-500/20 backdrop-blur-sm">
                 <Award className="w-5 h-5 text-indigo-400" />
               </div>
-              <h2 className="text-xl font-semibold text-white">Overall Assessment</h2>
+              <h2 className="text-xl font-semibold text-white">
+                Overall Assessment
+              </h2>
             </div>
-            <p className="text-gray-300 leading-relaxed">{feedback.finalAssessment}</p>
+            <p className="text-gray-300 leading-relaxed">
+              {feedback.finalAssessment}
+            </p>
           </div>
         )}
 
@@ -136,24 +146,32 @@ const Feedback = async ({ params }: RouteParams) => {
               <div className="p-2 rounded-lg bg-cyan-500/20 backdrop-blur-sm">
                 <BarChart3 className="w-5 h-5 text-cyan-400" />
               </div>
-              <h2 className="text-xl font-semibold text-white">Performance Breakdown</h2>
+              <h2 className="text-xl font-semibold text-white">
+                Performance Breakdown
+              </h2>
             </div>
-            
+
             <div className="space-y-6">
               {feedback.categoryScores.map((category, index) => (
-                <div 
+                <div
                   key={index}
                   className="bg-white/5 rounded-xl p-4 backdrop-blur-sm border border-white/10 hover:scale-[1.02] transition-transform duration-200"
                 >
                   <div className="flex items-center justify-between mb-3">
-                    <h3 className="font-semibold text-white">{category.name}</h3>
-                    <span className={`font-bold ${getScoreColor(category.score)}`}>
+                    <h3 className="font-semibold text-white">
+                      {category.name}
+                    </h3>
+                    <span
+                      className={`font-bold ${getScoreColor(category.score)}`}
+                    >
                       {category.score}/100
                     </span>
                   </div>
                   <div className="w-full bg-white/10 rounded-full h-2 mb-3">
-                    <div 
-                      className={`h-full bg-gradient-to-r ${getScoreGradient(category.score)} rounded-full animate-pulse`}
+                    <div
+                      className={`h-full bg-gradient-to-r ${getScoreGradient(
+                        category.score
+                      )} rounded-full animate-pulse`}
                       style={{ width: `${category.score}%` }}
                     />
                   </div>
@@ -177,7 +195,7 @@ const Feedback = async ({ params }: RouteParams) => {
               </div>
               <ul className="space-y-3">
                 {feedback.strengths.map((strength, index) => (
-                  <li 
+                  <li
                     key={index}
                     className="flex items-start gap-3 text-gray-300 animate-in fade-in slide-in-from-bottom-2 duration-400"
                     style={{ animationDelay: `${800 + index * 100}ms` }}
@@ -191,28 +209,31 @@ const Feedback = async ({ params }: RouteParams) => {
           )}
 
           {/* Areas for Improvement */}
-          {feedback.areasForImprovement && feedback.areasForImprovement.length > 0 && (
-            <div className="glass-card p-6 animate-in fade-in slide-in-from-right-4 duration-600 delay-700">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="p-2 rounded-lg bg-yellow-500/20 backdrop-blur-sm">
-                  <Lightbulb className="w-5 h-5 text-yellow-400" />
+          {feedback.areasForImprovement &&
+            feedback.areasForImprovement.length > 0 && (
+              <div className="glass-card p-6 animate-in fade-in slide-in-from-right-4 duration-600 delay-700">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="p-2 rounded-lg bg-yellow-500/20 backdrop-blur-sm">
+                    <Lightbulb className="w-5 h-5 text-yellow-400" />
+                  </div>
+                  <h3 className="text-lg font-semibold text-white">
+                    Areas for Improvement
+                  </h3>
                 </div>
-                <h3 className="text-lg font-semibold text-white">Areas for Improvement</h3>
+                <ul className="space-y-3">
+                  {feedback.areasForImprovement.map((area, index) => (
+                    <li
+                      key={index}
+                      className="flex items-start gap-3 text-gray-300 animate-in fade-in slide-in-from-bottom-2 duration-400"
+                      style={{ animationDelay: `${800 + index * 100}ms` }}
+                    >
+                      <TrendingUp className="w-4 h-4 text-yellow-400 mt-0.5 flex-shrink-0" />
+                      {area}
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <ul className="space-y-3">
-                {feedback.areasForImprovement.map((area, index) => (
-                  <li 
-                    key={index}
-                    className="flex items-start gap-3 text-gray-300 animate-in fade-in slide-in-from-bottom-2 duration-400"
-                    style={{ animationDelay: `${800 + index * 100}ms` }}
-                  >
-                    <TrendingUp className="w-4 h-4 text-yellow-400 mt-0.5 flex-shrink-0" />
-                    {area}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+            )}
         </div>
 
         {/* Action Buttons */}

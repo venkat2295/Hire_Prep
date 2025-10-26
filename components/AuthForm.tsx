@@ -91,7 +91,7 @@ const AuthForm = ({ type }: { type: FormType }) => {
         }
 
         toast.success("Signed in successfully.");
-        
+
         // Force a page refresh to ensure proper authentication state
         window.location.href = "/";
       }
@@ -108,7 +108,7 @@ const AuthForm = ({ type }: { type: FormType }) => {
       {/* Background effects */}
       <div className="absolute inset-0 bg-gradient-to-br from-indigo-900/20 via-purple-900/20 to-pink-900/20" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(99,102,241,0.1)_0%,_transparent_50%)]" />
-      
+
       <div className="glass-card w-full max-w-md overflow-hidden relative animate-in fade-in slide-in-from-bottom-4 duration-500">
         {/* Header */}
         <div className="text-center mb-8 relative animate-in fade-in slide-in-from-top-4 duration-500 delay-200">
@@ -128,15 +128,14 @@ const AuthForm = ({ type }: { type: FormType }) => {
           <h2 className="text-xl font-semibold text-white mb-2 animate-in fade-in duration-500 delay-300">
             {isSignIn ? "Welcome Back!" : "Join HirePrep"}
           </h2>
-          
+
           <p className="text-gray-300 text-sm animate-in fade-in duration-500 delay-400">
-            {isSignIn 
-              ? "Sign in to continue your interview mastery journey" 
-              : "Master your interviews with AI-powered practice"
-            }
+            {isSignIn
+              ? "Sign in to continue your interview mastery journey"
+              : "Master your interviews with AI-powered practice"}
           </p>
         </div>
-        
+
         {/* Form */}
         <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 delay-300">
           <Form {...form}>
@@ -156,7 +155,11 @@ const AuthForm = ({ type }: { type: FormType }) => {
                 </div>
               )}
 
-              <div className={`animate-in fade-in slide-in-from-left-4 duration-300 ${isSignIn ? 'delay-[400ms]' : 'delay-[500ms]'}`}>
+              <div
+                className={`animate-in fade-in slide-in-from-left-4 duration-300 ${
+                  isSignIn ? "delay-[400ms]" : "delay-[500ms]"
+                }`}
+              >
                 <FormField
                   control={form.control}
                   name="email"
@@ -166,7 +169,11 @@ const AuthForm = ({ type }: { type: FormType }) => {
                 />
               </div>
 
-              <div className={`animate-in fade-in slide-in-from-left-4 duration-300 ${isSignIn ? 'delay-[500ms]' : 'delay-[600ms]'}`}>
+              <div
+                className={`animate-in fade-in slide-in-from-left-4 duration-300 ${
+                  isSignIn ? "delay-[500ms]" : "delay-[600ms]"
+                }`}
+              >
                 <FormField
                   control={form.control}
                   name="password"
@@ -176,7 +183,11 @@ const AuthForm = ({ type }: { type: FormType }) => {
                 />
               </div>
 
-              <div className={`animate-in fade-in slide-in-from-bottom-4 duration-300 ${isSignIn ? 'delay-[600ms]' : 'delay-[700ms]'}`}>
+              <div
+                className={`animate-in fade-in slide-in-from-bottom-4 duration-300 ${
+                  isSignIn ? "delay-[600ms]" : "delay-[700ms]"
+                }`}
+              >
                 <button
                   type="submit"
                   className="w-full bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-semibold py-3 px-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 border border-white/20 backdrop-blur-sm group flex items-center justify-center gap-2 hover:scale-105 hover:-translate-y-0.5 active:scale-95"
@@ -200,7 +211,7 @@ const AuthForm = ({ type }: { type: FormType }) => {
               {!isSignIn ? "Sign In" : "Sign Up"}
             </Link>
           </p>
-          
+
           <div className="flex items-center justify-center gap-2 mt-4 text-xs text-gray-500 hover:scale-105 transition-transform duration-200">
             <Shield className="w-4 h-4" />
             <span>Secured with end-to-end encryption</span>
